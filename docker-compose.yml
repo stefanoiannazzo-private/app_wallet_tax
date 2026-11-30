@@ -1,0 +1,14 @@
+# Database locale per lo sviluppo. In produzione: PostgreSQL gestito in UE (vedi docs/adr/0002).
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: wallet
+      POSTGRES_PASSWORD: wallet
+      POSTGRES_DB: wallet_tax
+    ports:
+      - '5432:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+volumes:
+  db-data:

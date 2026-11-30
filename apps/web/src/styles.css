@@ -1,0 +1,25 @@
+:root {
+  color-scheme: light dark;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  --accent: #0f766e;
+}
+body {
+  margin: 0;
+}
+.shell {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+h1 {
+  color: var(--accent);
+}
+.disclaimer {
+  font-size: 0.875rem;
+  opacity: 0.75;
+}
