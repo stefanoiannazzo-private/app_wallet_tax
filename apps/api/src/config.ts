@@ -5,6 +5,15 @@ const schema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   DATABASE_URL: z.string().url().optional(),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
+  /** Applica le migrazioni all'avvio (attivo negli ambienti deployati). */
+  RUN_MIGRATIONS: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+  /** Nome dell'ambiente mostrato da /health: development, staging, production. */
+  APP_ENV: z.string().default('development'),
+  /** Commit del deploy, passato dalla pipeline. */
+  APP_VERSION: z.string().default('dev'),
 });
 
 export type Config = z.infer<typeof schema>;

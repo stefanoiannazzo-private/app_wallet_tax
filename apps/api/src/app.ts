@@ -9,7 +9,11 @@ export function buildApp(config: Config) {
 
   app.register(cors, { origin: config.CORS_ORIGIN });
 
-  app.get('/health', async () => ({ status: 'ok' }));
+  app.get('/health', async () => ({
+    status: 'ok',
+    env: config.APP_ENV,
+    version: config.APP_VERSION,
+  }));
 
   return app;
 }
