@@ -28,3 +28,8 @@
 ## Branch protection (da attivare su GitHub)
 
 Su `main`: PR obbligatoria, check `CI / verify` obbligatorio, niente push diretti.
+
+## Database
+
+- Lo schema è in `apps/api/src/db/schema.ts`. Dopo una modifica: `pnpm --filter @wallet/api db:generate` crea la migrazione SQL in `apps/api/drizzle/`, da committare.
+- `pnpm --filter @wallet/api db:migrate` la applica al database di `DATABASE_URL`.

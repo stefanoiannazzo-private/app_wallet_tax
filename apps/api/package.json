@@ -8,15 +8,22 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",
+    "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.8",
+    "postgres": "^4.2.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@types/node": "^22.20.7",
+    "drizzle-kit": "^0.31.11",
     "tsx": "^4.23.15",
     "vitest": "^5.1.2"
   }

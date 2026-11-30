@@ -22,7 +22,6 @@
 ## Da decidere
 
 - Provider di hosting UE e ambienti dev/staging/prod (F0-08).
-- ORM e migrazioni (F0-10).
 - Provider email transazionali e web push (F1-13).
 
 ## Conseguenze
