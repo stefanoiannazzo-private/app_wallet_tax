@@ -50,6 +50,7 @@ export const deadlineKind = pgEnum('deadline_kind', [
   'secondo_acconto_contributi',
   'evento_straordinario',
 ]);
+export const authTokenKind = pgEnum('auth_token_kind', ['verify_email', 'reset_password']);
 export const subscriptionStatus = pgEnum('subscription_status', [
   'trialing',
   'active',
@@ -88,6 +89,37 @@ export const oauthAccounts = pgTable(
     createdAt: createdAt(),
   },
   (t) => [primaryKey({ columns: [t.provider, t.providerUserId] })],
+);
+
+/** Sessioni di accesso. L'id è l'hash SHA-256 del token nel cookie: il token in chiaro non si salva. */
+export const sessions = pgTable(
+  'sessions',
+  {
+    id: text('id').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    userAgent: text('user_agent'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('sessions_user_idx').on(t.userId)],
+);
+
+/** Token monouso per verifica email e reset password (salvato come hash). */
+export const authTokens = pgTable(
+  'auth_tokens',
+  {
+    id: text('id').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    kind: authTokenKind('kind').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('auth_tokens_user_kind_idx').on(t.userId, t.kind)],
 );
 
 // ---------------------------------------------------------------- Parametri (F1-03, F1-04)

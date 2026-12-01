@@ -1,19 +1,88 @@
-import Fastify from 'fastify';
+import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
+import rateLimit from '@fastify/rate-limit';
+import Fastify, { type FastifyError } from 'fastify';
 import type { Config } from './config.js';
+import type { Db } from './db/client.js';
+import { HttpError } from './lib/errors.js';
+import type { Mailer } from './lib/mailer.js';
+import authPlugin from './plugins/auth.js';
+import authRoutes from './routes/auth.js';
 
-export function buildApp(config: Config) {
+export interface Deps {
+  db: Db;
+  mailer: Mailer;
+}
+
+export function buildApp(config: Config, deps: Deps) {
   const app = Fastify({
-    logger: config.NODE_ENV === 'test' ? false : { level: 'info' },
+    logger:
+      config.NODE_ENV === 'test'
+        ? false
+        : {
+            level: 'info',
+            // Mai dati personali nei log.
+            redact: [
+              'req.headers.cookie',
+              'req.headers.authorization',
+              'res.headers["set-cookie"]',
+            ],
+          },
+    trustProxy: true,
+    bodyLimit: 1024 * 1024,
   });
 
-  app.register(cors, { origin: config.CORS_ORIGIN });
+  app.register(cors, { origin: config.CORS_ORIGIN, credentials: true });
+  app.register(cookie);
+  app.register(rateLimit, {
+    global: false,
+    // Nei test i limiti disturbano: li alziamo.
+    ...(config.NODE_ENV === 'test' ? { max: 10_000 } : {}),
+  });
+
+  app.setErrorHandler((err: FastifyError | HttpError, req, reply) => {
+    if (err instanceof HttpError) {
+      return reply.code(err.statusCode).send({
+        error: err.code,
+        message: err.message,
+        field: err.field,
+      });
+    }
+    if (err.statusCode === 429) {
+      return reply
+        .code(429)
+        .send({ error: 'rate_limited', message: 'Troppi tentativi, riprova tra poco' });
+    }
+    if (err.validation || (err.statusCode && err.statusCode < 500)) {
+      return reply.code(err.statusCode ?? 400).send({ error: 'bad_request', message: err.message });
+    }
+    req.log.error(err);
+    return reply.code(500).send({ error: 'internal', message: 'Errore inatteso, riprova' });
+  });
 
   app.get('/health', async () => ({
     status: 'ok',
     env: config.APP_ENV,
     version: config.APP_VERSION,
   }));
+
+  app.register(
+    async (api) => {
+      await api.register(authPlugin, {
+        db: deps.db,
+        sessionDays: config.SESSION_DAYS,
+        secureCookie: config.NODE_ENV === 'production',
+      });
+      await api.register(authRoutes, {
+        prefix: '/auth',
+        db: deps.db,
+        mailer: deps.mailer,
+        appUrl: config.APP_URL,
+        superadminEmail: config.SUPERADMIN_EMAIL,
+      });
+    },
+    { prefix: '/api' },
+  );
 
   return app;
 }

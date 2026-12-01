@@ -12,6 +12,12 @@ const schema = z.object({
     .transform((v) => v === 'true'),
   /** Nome dell'ambiente mostrato da /health: development, staging, production. */
   APP_ENV: z.string().default('development'),
+  /** URL pubblico della PWA, usato nei link delle email. */
+  APP_URL: z.string().default('http://localhost:5173'),
+  /** Durata della sessione in giorni. */
+  SESSION_DAYS: z.coerce.number().int().positive().default(30),
+  /** Email del primo superadmin: alla registrazione riceve il ruolo. */
+  SUPERADMIN_EMAIL: z.string().optional(),
   /** Commit del deploy, passato dalla pipeline. */
   APP_VERSION: z.string().default('dev'),
 });

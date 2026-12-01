@@ -1,13 +1,11 @@
 name: Deploy
 
-# Staging: a ogni push su main. Produzione: avvio manuale, con approvazione
-# richiesta dall'environment GitHub "production".
+# Pubblicazione sospesa (01/12): il workflow parte solo a mano dalla scheda
+# Actions. Per riattivare lo staging automatico ripristinare il trigger push su main.
 # Il workflow resta inattivo finché la variabile SCW_REGISTRY non è impostata
 # (vedi docs/deploy.md).
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       environment:

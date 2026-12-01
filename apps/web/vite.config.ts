@@ -8,6 +8,10 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
+      workbox: {
+        // Le chiamate API non vanno mai servite dalla cache del service worker.
+        navigateFallbackDenylist: [/^\/api\//],
+      },
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'Wallet Tax',
@@ -22,5 +26,8 @@ export default defineConfig({
       },
     }),
   ],
-  test: { environment: 'jsdom' },
+  server: {
+    proxy: { '/api': 'http://localhost:3000' },
+  },
+  test: { environment: 'jsdom', setupFiles: ['./src/test/setup.ts'] },
 });

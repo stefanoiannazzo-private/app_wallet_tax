@@ -1,5 +1,6 @@
 # Immagine della PWA (file statici serviti da nginx). Build dalla radice:
-#   docker build -f apps/web/Dockerfile --build-arg VITE_API_URL=https://api.example.it -t wallet-web .
+#   docker build -f apps/web/Dockerfile -t wallet-web .
+# VITE_API_URL serve solo se l API sta su un altro dominio (di norma nginx la serve su /api).
 FROM node:22-alpine AS build
 RUN corepack enable
 WORKDIR /repo
@@ -15,6 +16,8 @@ ENV VITE_API_URL=$VITE_API_URL VITE_APP_ENV=$VITE_APP_ENV
 RUN pnpm --filter @wallet/web exec vite build
 
 FROM nginx:1.27-alpine
-COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+# API_UPSTREAM: indirizzo interno dell'API, es. http://api:8080
+ENV API_UPSTREAM=http://api:8080 NGINX_ENVSUBST_FILTER=API_UPSTREAM
+COPY apps/web/nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /repo/apps/web/dist /usr/share/nginx/html
 EXPOSE 8080
