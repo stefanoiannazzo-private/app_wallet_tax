@@ -30,6 +30,7 @@ export function AppLayout() {
               {n.label}
             </NavLink>
           ))}
+          <NavLink to="/abbonamento">Piano</NavLink>
           {me?.role === 'superadmin' ? <NavLink to="/admin">Admin</NavLink> : null}
         </nav>
         <button

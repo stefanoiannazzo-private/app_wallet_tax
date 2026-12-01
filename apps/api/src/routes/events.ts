@@ -51,6 +51,7 @@ export default async function eventRoutes(app: FastifyInstance, opts: { db: Db }
 
   app.post('/events', async (req, reply) => {
     const user = app.requireUser(req);
+    await app.requireFeature(req, 'eventi_straordinari');
     const input = parse(eventSchema, req.body);
     await checkDocument(user.id, input.documentId);
     const [row] = await db
@@ -64,6 +65,7 @@ export default async function eventRoutes(app: FastifyInstance, opts: { db: Db }
   app.put('/events/:id', async (req) => {
     const user = app.requireUser(req);
     const { id } = parse(idParam, req.params);
+    await app.requireFeature(req, 'eventi_straordinari');
     const input = parse(eventSchema, req.body);
     await checkDocument(user.id, input.documentId);
     const [row] = await db

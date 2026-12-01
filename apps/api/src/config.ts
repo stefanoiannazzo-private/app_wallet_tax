@@ -22,6 +22,9 @@ const schema = z.object({
   STORAGE_DIR: z.string().default('./.data/files'),
   /** Segreto per cifrare i documenti. Obbligatorio in produzione. */
   STORAGE_SECRET: z.string().min(16).optional(),
+  /** Stripe: senza chiave i pagamenti sono disattivati e tutte le funzioni sbloccate. */
+  STRIPE_SECRET_KEY: z.string().optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().optional(),
   /** Commit del deploy, passato dalla pipeline. */
   APP_VERSION: z.string().default('dev'),
 });

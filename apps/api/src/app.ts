@@ -11,6 +11,10 @@ import type { FileStorage } from './lib/storage.js';
 import accountRoutes from './routes/account.js';
 import documentRoutes, { MAX_FILE_BYTES } from './routes/documents.js';
 import eventRoutes from './routes/events.js';
+import adminRoutes from './routes/admin.js';
+import billingRoutes from './routes/billing.js';
+import featuresPlugin from './plugins/features.js';
+import type Stripe from 'stripe';
 import authPlugin from './plugins/auth.js';
 import authRoutes from './routes/auth.js';
 import fiscalRoutes from './routes/fiscal.js';
@@ -19,6 +23,7 @@ export interface Deps {
   db: Db;
   mailer: Mailer;
   storage: FileStorage;
+  stripe?: Stripe | null;
   /** Orologio iniettabile per i test. */
   now?: () => Date;
 }
@@ -84,17 +89,28 @@ export function buildApp(config: Config, deps: Deps) {
         sessionDays: config.SESSION_DAYS,
         secureCookie: config.NODE_ENV === 'production',
       });
+      await api.register(featuresPlugin, { db: deps.db, billingEnabled: !!deps.stripe, now });
       await api.register(authRoutes, {
         prefix: '/auth',
         db: deps.db,
         mailer: deps.mailer,
         appUrl: config.APP_URL,
         superadminEmail: config.SUPERADMIN_EMAIL,
+        billingEnabled: !!deps.stripe,
+        now,
       });
       await api.register(fiscalRoutes, { db: deps.db, now });
       await api.register(documentRoutes, { db: deps.db, storage: deps.storage });
       await api.register(eventRoutes, { db: deps.db });
       await api.register(accountRoutes, { db: deps.db, storage: deps.storage });
+      await api.register(billingRoutes, {
+        db: deps.db,
+        stripe: deps.stripe ?? null,
+        webhookSecret: config.STRIPE_WEBHOOK_SECRET,
+        appUrl: config.APP_URL,
+        now,
+      });
+      await api.register(adminRoutes, { db: deps.db });
     },
     { prefix: '/api' },
   );

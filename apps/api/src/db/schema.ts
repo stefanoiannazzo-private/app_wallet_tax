@@ -366,11 +366,16 @@ export const plans = pgTable('plans', {
   stripeYearlyPriceId: text('stripe_yearly_price_id'),
   trialDays: smallint('trial_days').notNull().default(0),
   active: boolean('active').notNull().default(true),
+  /** Prezzi mostrati nella pagina abbonamento (quelli addebitati sono su Stripe). */
+  priceMonthlyCents: integer('price_monthly_cents'),
+  priceYearlyCents: integer('price_yearly_cents'),
+  sortOrder: smallint('sort_order').notNull().default(0),
 });
 
 export const features = pgTable('features', {
   key: text('key').primaryKey(), // es. 'eventi_straordinari'
   description: text('description').notNull(),
+  sortOrder: smallint('sort_order').notNull().default(0),
 });
 
 /** Il superadmin attiva o disattiva ogni funzione per piano. */
@@ -400,5 +405,6 @@ export const subscriptions = pgTable('subscriptions', {
   stripeCustomerId: text('stripe_customer_id').unique(),
   stripeSubscriptionId: text('stripe_subscription_id').unique(),
   currentPeriodEnd: timestamp('current_period_end', { withTimezone: true }),
+  cancelAtPeriodEnd: boolean('cancel_at_period_end').notNull().default(false),
   updatedAt: updatedAt(),
 });

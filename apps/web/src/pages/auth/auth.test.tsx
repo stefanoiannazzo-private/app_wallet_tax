@@ -10,6 +10,14 @@ const me = {
   role: 'user',
   hasProfile: false,
   createdAt: '2026-12-01T00:00:00Z',
+  entitlements: {
+    billingEnabled: false,
+    plan: null,
+    status: 'none',
+    periodEnd: null,
+    cancelAtPeriodEnd: false,
+    features: [],
+  },
 };
 
 describe('accesso', () => {

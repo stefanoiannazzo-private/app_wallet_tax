@@ -5,6 +5,8 @@ import { FileUpload } from '../../components/FileUpload';
 import { MoneyInput } from '../../components/MoneyInput';
 import { Alert, Button, Card, Field, Loading } from '../../components/ui';
 import { date, money } from '../../lib/format';
+import { Paywall } from '../../components/Paywall';
+import { useFeature } from '../../lib/features';
 import { documentUrl, useDeleteEvent, useEvents, useSaveEvent } from '../../lib/queries';
 
 const CATEGORY = {
@@ -18,12 +20,15 @@ export function EventsPage() {
   const { data = [], isLoading } = useEvents();
   const [editing, setEditing] = useState<ExtraordinaryEvent | 'new' | null>(null);
   const del = useDeleteEvent();
+  const allowed = useFeature('eventi_straordinari');
+  const canUpload = useFeature('archivio_documenti');
   if (isLoading) return <Loading />;
+  if (!allowed && data.length === 0) return <Paywall title="Eventi straordinari" />;
   return (
     <div>
       <div className="row">
         <h1 className="spacer">Eventi straordinari</h1>
-        <Button onClick={() => setEditing('new')}>Aggiungi</Button>
+        {allowed ? <Button onClick={() => setEditing('new')}>Aggiungi</Button> : null}
       </div>
       <p className="muted">
         Multe, tributi locali, cartelle: inseriscili con importo e scadenza e il piano mensile li
@@ -73,7 +78,11 @@ export function EventsPage() {
         </div>
       )}
       {editing ? (
-        <EventDialog event={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />
+        <EventDialog
+          event={editing === 'new' ? null : editing}
+          canUpload={canUpload}
+          onClose={() => setEditing(null)}
+        />
       ) : null}
     </div>
   );
@@ -81,9 +90,11 @@ export function EventsPage() {
 
 function EventDialog({
   event,
+  canUpload,
   onClose,
 }: {
   event: ExtraordinaryEvent | null;
+  canUpload: boolean;
   onClose: () => void;
 }) {
   const [category, setCategory] = useState<ExtraordinaryEvent['category']>(
@@ -114,7 +125,7 @@ function EventDialog({
           );
         }}
       >
-        <FileUpload kind="evento" value={doc} onChange={setDoc} />
+        {canUpload ? <FileUpload kind="evento" value={doc} onChange={setDoc} /> : null}
         <div className="field">
           <label htmlFor="cat">Tipo</label>
           <select

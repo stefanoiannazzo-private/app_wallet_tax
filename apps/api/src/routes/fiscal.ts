@@ -186,6 +186,7 @@ export default async function fiscalRoutes(app: FastifyInstance, opts: Options) 
     const { year } = parse(yearParam, req.params);
     if (year !== currentYear())
       throw badRequest('not_current_year', "Si può stimare solo l'anno in corso");
+    await app.requireFeature(req, 'correzione_stima');
     const input = parse(estimateSchema, req.body);
     return upsertYear(user.id, year, {
       estimatedRevenueCents: input.estimatedRevenueCents,

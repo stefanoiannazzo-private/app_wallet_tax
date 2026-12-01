@@ -39,6 +39,8 @@ export const changePasswordSchema = z.object({
   newPassword: passwordSchema,
 });
 
+import type { Entitlements } from './billing.js';
+
 export interface Me {
   id: string;
   email: string;
@@ -46,4 +48,5 @@ export interface Me {
   role: 'user' | 'superadmin';
   hasProfile: boolean;
   createdAt: string;
+  entitlements: Entitlements;
 }

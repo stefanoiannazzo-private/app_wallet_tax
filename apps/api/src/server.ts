@@ -3,6 +3,8 @@ import { loadConfig } from './config.js';
 import { createDb } from './db/client.js';
 import { ConsoleMailer } from './lib/mailer.js';
 import { EncryptedDiskStorage } from './lib/storage.js';
+import { createStripe } from './lib/stripe.js';
+import { seedPlans } from './services/billing.js';
 import { seedReferenceData } from './services/parameters.js';
 
 const config = loadConfig();
@@ -19,12 +21,14 @@ async function start() {
     config.STORAGE_DIR,
     config.STORAGE_SECRET ?? 'chiave-di-sviluppo-non-sicura',
   );
-  const app = buildApp(config, { db: handle.db, mailer: new ConsoleMailer(), storage });
+  const stripe = createStripe(config.STRIPE_SECRET_KEY);
+  const app = buildApp(config, { db: handle.db, mailer: new ConsoleMailer(), storage, stripe });
   if (config.RUN_MIGRATIONS) {
     await handle.migrate();
     app.log.info('Migrazioni applicate');
   }
   await seedReferenceData(handle.db);
+  await seedPlans(handle.db);
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     process.on(signal, async () => {
       await app.close();

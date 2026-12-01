@@ -10,6 +10,7 @@ import * as schema from '../src/db/schema.js';
 import { MemoryMailer } from '../src/lib/mailer.js';
 import { MemoryStorage } from '../src/lib/storage.js';
 import { seedReferenceData } from '../src/services/parameters.js';
+import { seedPlans } from '../src/services/billing.js';
 
 export async function createTestDb() {
   const client = new PGlite();
@@ -18,15 +19,21 @@ export async function createTestDb() {
   return { db: db as unknown as Db, close: () => client.close() };
 }
 
-export async function createTestApp(env: Record<string, string> = {}, clock?: { now: Date }) {
+export async function createTestApp(
+  env: Record<string, string> = {},
+  clock?: { now: Date },
+  extra: { stripe?: import('stripe').default | null } = {},
+) {
   const { db, close } = await createTestDb();
   await seedReferenceData(db);
+  await seedPlans(db);
   const mailer = new MemoryMailer();
   const storage = new MemoryStorage();
   const app = buildApp(loadConfig({ NODE_ENV: 'test', ...env }), {
     db,
     mailer,
     storage,
+    ...extra,
     ...(clock ? { now: () => clock.now } : {}),
   });
   await app.ready();

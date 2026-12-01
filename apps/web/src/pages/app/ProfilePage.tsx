@@ -7,6 +7,8 @@ import { money, percent } from '../../lib/format';
 import { useProfile, useSaveProfile, useSaveTaxReturn, useTaxReturns } from '../../lib/queries';
 import type { TaxReturn } from '@wallet/shared';
 import { AccountSection } from './AccountSection';
+import { Link } from 'react-router';
+import { useMe } from '../../lib/auth';
 
 const SCHEME_LABEL = {
   gestione_separata: 'Gestione Separata INPS',
@@ -16,6 +18,7 @@ const SCHEME_LABEL = {
 };
 
 export function ProfilePage() {
+  const { data: me } = useMe();
   const { data: profile, isLoading } = useProfile();
   const save = useSaveProfile();
   const [editing, setEditing] = useState(false);
@@ -80,6 +83,17 @@ export function ProfilePage() {
         ) : null}
       </Card>
       <TaxReturnsCard />
+      <section className="card row">
+        <span className="spacer">Piano e pagamenti</span>
+        <Link to="/abbonamento" className="btn btn-secondary btn-small">
+          Abbonamento
+        </Link>
+        {me?.role === 'superadmin' ? (
+          <Link to="/admin" className="btn btn-secondary btn-small">
+            Pannello admin
+          </Link>
+        ) : null}
+      </section>
       <AccountSection />
     </div>
   );

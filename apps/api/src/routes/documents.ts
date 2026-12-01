@@ -37,6 +37,7 @@ export default async function documentRoutes(
     { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } },
     async (req, reply) => {
       const user = app.requireUser(req);
+      await app.requireFeature(req, 'archivio_documenti');
       const file = await req.file({ limits: { fileSize: MAX_FILE_BYTES, files: 1 } });
       if (!file) throw badRequest('no_file', 'Nessun file ricevuto');
       const kindField = file.fields.kind as { value?: string } | undefined;

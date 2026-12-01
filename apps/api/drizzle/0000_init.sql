@@ -62,7 +62,8 @@ CREATE TABLE "extraordinary_events" (
 --> statement-breakpoint
 CREATE TABLE "features" (
 	"key" text PRIMARY KEY NOT NULL,
-	"description" text NOT NULL
+	"description" text NOT NULL,
+	"sort_order" smallint DEFAULT 0 NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "fiscal_profiles" (
@@ -117,7 +118,10 @@ CREATE TABLE "plans" (
 	"stripe_monthly_price_id" text,
 	"stripe_yearly_price_id" text,
 	"trial_days" smallint DEFAULT 0 NOT NULL,
-	"active" boolean DEFAULT true NOT NULL
+	"active" boolean DEFAULT true NOT NULL,
+	"price_monthly_cents" integer,
+	"price_yearly_cents" integer,
+	"sort_order" smallint DEFAULT 0 NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "profile_activities" (
@@ -164,6 +168,7 @@ CREATE TABLE "subscriptions" (
 	"stripe_customer_id" text,
 	"stripe_subscription_id" text,
 	"current_period_end" timestamp with time zone,
+	"cancel_at_period_end" boolean DEFAULT false NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "subscriptions_stripe_customer_id_unique" UNIQUE("stripe_customer_id"),
 	CONSTRAINT "subscriptions_stripe_subscription_id_unique" UNIQUE("stripe_subscription_id")

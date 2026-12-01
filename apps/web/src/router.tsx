@@ -1,7 +1,9 @@
 import { createBrowserRouter, Navigate } from 'react-router';
 import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from './layouts/AuthLayout';
-import { GuestOnly, RequireAuth } from './layouts/guards';
+import { GuestOnly, RequireAdmin, RequireAuth } from './layouts/guards';
+import { AdminPage } from './pages/admin/Admin';
+import { SubscriptionPage } from './pages/billing/Subscription';
 import { DashboardPage } from './pages/app/Dashboard';
 import { DeadlinesPage } from './pages/app/Deadlines';
 import { EventsPage } from './pages/app/Events';
@@ -60,6 +62,25 @@ export const routes = [
       { path: '/scadenze', element: <DeadlinesPage /> },
       { path: '/eventi', element: <EventsPage /> },
       { path: '/profilo', element: <ProfilePage /> },
+    ],
+  },
+  {
+    // Abbonamento e pannello admin funzionano anche senza profilo fiscale.
+    element: (
+      <RequireAuth needsProfile={false}>
+        <AppLayout />
+      </RequireAuth>
+    ),
+    children: [
+      { path: '/abbonamento', element: <SubscriptionPage /> },
+      {
+        path: '/admin',
+        element: (
+          <RequireAdmin>
+            <AdminPage />
+          </RequireAdmin>
+        ),
+      },
     ],
   },
   { path: '*', element: <Navigate to="/" replace /> },

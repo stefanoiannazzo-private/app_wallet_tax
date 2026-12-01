@@ -5,6 +5,7 @@ import { Dialog } from '../../components/Dialog';
 import { MoneyInput } from '../../components/MoneyInput';
 import { Alert, Button, Card, Loading } from '../../components/ui';
 import { date, money, month, percent } from '../../lib/format';
+import { useFeature } from '../../lib/features';
 import { isMissing, useOverview, useSaveEstimate, useSaveSaving } from '../../lib/queries';
 import { PreviousYearSetup } from './PreviousYearSetup';
 
@@ -22,6 +23,8 @@ export function DashboardPage() {
 function Dashboard({ o }: { o: Overview }) {
   const [saving, setSaving] = useState(false);
   const [estimating, setEstimating] = useState(false);
+  const canEstimate = useFeature('correzione_stima');
+  const showAlerts = useFeature('avvisi_soglie');
   const current = o.results[o.currentYear]!;
   const next = o.deadlines.find((d) => d.status === 'da_pagare');
   const overdue = o.deadlines.filter(
@@ -39,14 +42,16 @@ function Dashboard({ o }: { o: Overview }) {
   return (
     <div>
       <h1>Panoramica {o.currentYear}</h1>
-      {o.alerts.map((a) => (
-        <Alert
-          key={a.code}
-          kind={a.level === 'danger' ? 'error' : a.level === 'warning' ? 'warning' : 'info'}
-        >
-          {a.message}
-        </Alert>
-      ))}
+      {o.alerts
+        .filter((a) => showAlerts || a.code === 'parametri_non_validati')
+        .map((a) => (
+          <Alert
+            key={a.code}
+            kind={a.level === 'danger' ? 'error' : a.level === 'warning' ? 'warning' : 'info'}
+          >
+            {a.message}
+          </Alert>
+        ))}
       {overdue.length > 0 ? (
         <Alert kind="warning">
           {overdue.length === 1
@@ -110,9 +115,11 @@ function Dashboard({ o }: { o: Overview }) {
         <Card
           title={`Stima ${o.currentYear}`}
           action={
-            <button className="link small" onClick={() => setEstimating(true)}>
-              Correggi
-            </button>
+            canEstimate ? (
+              <button className="link small" onClick={() => setEstimating(true)}>
+                Correggi
+              </button>
+            ) : null
           }
         >
           <table className="table">

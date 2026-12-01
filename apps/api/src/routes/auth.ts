@@ -16,12 +16,15 @@ import type { Mailer } from '../lib/mailer.js';
 import { DUMMY_HASH, hashPassword, verifyPassword } from '../lib/password.js';
 import { hashToken, newToken } from '../lib/tokens.js';
 import { parse } from '../lib/validate.js';
+import { entitlementsFor, startTrial } from '../services/billing.js';
 
 interface Options {
   db: Db;
   mailer: Mailer;
   appUrl: string;
   superadminEmail?: string | undefined;
+  billingEnabled: boolean;
+  now: () => Date;
 }
 
 const VERIFY_HOURS = 48;
@@ -92,6 +95,7 @@ export default async function authRoutes(app: FastifyInstance, opts: Options) {
       emailVerified: row.verifiedAt !== null,
       hasProfile: row.profile !== null,
       createdAt: row.createdAt.toISOString(),
+      entitlements: await entitlementsFor(db, row.id, opts.billingEnabled, opts.now()),
     };
   }
 
@@ -112,6 +116,7 @@ export default async function authRoutes(app: FastifyInstance, opts: Options) {
       .insert(users)
       .values({ email: input.email, passwordHash: await hashPassword(input.password), role })
       .returning({ id: users.id });
+    await startTrial(db, user!.id, opts.now());
     await sendVerification(user!.id, input.email);
     await app.startSession(reply, user!.id, req.headers['user-agent']);
     reply.code(201);
