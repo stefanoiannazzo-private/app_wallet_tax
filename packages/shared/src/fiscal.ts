@@ -195,9 +195,12 @@ export const fundMovementSchema = z.object({
 });
 export type FundMovementInput = z.input<typeof fundMovementSchema>;
 
+/** Obiettivo e quota li sceglie l'utente (decisione del 1/12); null = valore suggerito. */
 export const fundSettingsSchema = z.object({
-  monthlyOverrideCents: cents.nullable(),
+  targetCents: cents.refine((v) => v > 0, 'Indica un obiettivo').nullable(),
+  monthlyCents: cents.nullable(),
 });
+export type FundSettingsInput = z.input<typeof fundSettingsSchema>;
 
 export interface FundMovement {
   id: string;
@@ -213,6 +216,11 @@ export interface Fund {
   /** Da dove arriva l'obiettivo: imposta e contributi stimati dell'anno in corso. */
   targetSource: { year: number; taxCents: number; contributionsCents: number } | null;
   status: import('@wallet/tax-engine').FundStatus | null;
+  /** Suggerimenti: un anno di imposta e contributi stimati, diviso 60 mesi. */
+  suggestedTargetCents: number | null;
+  suggestedMonthlyCents: number | null;
+  /** Scelte dell'utente (null = usa il suggerimento). */
+  targetOverrideCents: number | null;
   monthlyOverrideCents: number | null;
   /** Versato nel mese corrente. */
   thisMonthCents: number;

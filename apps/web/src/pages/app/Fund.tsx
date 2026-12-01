@@ -26,39 +26,40 @@ export function FundPage() {
 
 function StartFund({ f }: { f: Fund }) {
   const start = useStartFund();
-  const target = f.targetSource ? f.targetSource.taxCents + f.targetSource.contributionsCents : 0;
+  const [target, setTarget] = useState<number | null>(f.suggestedTargetCents);
+  const [monthly, setMonthly] = useState<number | null>(f.suggestedMonthlyCents);
   return (
     <div>
       <h1>Fondo dei 5 anni</h1>
       <Card>
         <p>
-          Un salvadanaio per i periodi difficili: in cinque anni metti da parte l’equivalente di un
-          anno di tasse e contributi, con una piccola quota ogni mese oltre al piano delle scadenze.
+          Un salvadanaio per i periodi difficili: scegli quanto vuoi avere da parte tra cinque anni
+          e quanto aggiungere ogni mese, oltre al piano delle scadenze.
         </p>
         {f.targetSource ? (
-          <table className="table">
-            <tbody>
-              <tr>
-                <td>Obiettivo (imposta e contributi stimati {f.targetSource.year})</td>
-                <td className="r">{money(target, { round: true })}</td>
-              </tr>
-              <tr>
-                <td>Quota mensile per 60 mesi</td>
-                <td className="r">{money(Math.ceil(target / 60))}</td>
-              </tr>
-            </tbody>
-          </table>
-        ) : (
-          <Alert kind="info">Completa i dati dell’anno chiuso per calcolare l’obiettivo.</Alert>
-        )}
-        <p className="small muted">
-          È un fondo virtuale: l’app non custodisce denaro. Tieni i soldi su un conto separato e
-          registra qui versamenti e prelievi.
-        </p>
-        {start.error ? <Alert kind="error">{start.error.message}</Alert> : null}
-        <Button onClick={() => start.mutate()} loading={start.isPending} disabled={!f.targetSource}>
-          Attiva il fondo
-        </Button>
+          <p className="small muted">
+            Ti suggeriamo un anno di imposta e contributi stimati per il {f.targetSource.year} (
+            {money(f.suggestedTargetCents ?? 0, { round: true })}), cioè{' '}
+            {money(f.suggestedMonthlyCents ?? 0)} al mese per 60 mesi. Puoi cambiarli quando vuoi.
+          </p>
+        ) : null}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            start.mutate({ targetCents: target, monthlyCents: monthly });
+          }}
+        >
+          <MoneyInput label="Obiettivo tra 5 anni" value={target} onChange={setTarget} required />
+          <MoneyInput label="Quota mensile" value={monthly} onChange={setMonthly} required />
+          <p className="small muted">
+            È un fondo virtuale: l’app non custodisce denaro. Tieni i soldi su un conto separato e
+            registra qui versamenti e prelievi.
+          </p>
+          {start.error ? <Alert kind="error">{start.error.message}</Alert> : null}
+          <Button type="submit" loading={start.isPending}>
+            Attiva il fondo
+          </Button>
+        </form>
       </Card>
     </div>
   );
@@ -108,9 +109,7 @@ function ActiveFund({ f }: { f: Fund }) {
                 ? due > 0
                   ? `Versati ${money(f.thisMonthCents)}, mancano ${money(due)}`
                   : `Versati ${money(f.thisMonthCents)}: quota coperta`
-                : f.monthlyOverrideCents != null
-                  ? 'Quota fissa scelta da te'
-                  : 'Si ricalcola ogni mese su quanto manca all’obiettivo'}
+                : 'La quota che hai scelto'}
             </span>
           </div>
         )}
@@ -120,7 +119,7 @@ function ActiveFund({ f }: { f: Fund }) {
             Prelievo
           </Button>
           <button className="link small" onClick={() => setSettings(true)}>
-            Quota
+            Obiettivo e quota
           </button>
         </div>
       </section>
@@ -149,9 +148,10 @@ function ActiveFund({ f }: { f: Fund }) {
           </span>
         </div>
         <p className="small muted">
-          Versando la quota ogni mese. L’obiettivo segue la stima di imposta e contributi
-          {f.targetSource ? ` del ${f.targetSource.year}` : ''}: se cambia la stima, cambia anche
-          lui.
+          Versando la quota ogni mese.
+          {f.targetOverrideCents == null && f.targetSource
+            ? ` L’obiettivo segue la stima di imposta e contributi del ${f.targetSource.year}.`
+            : ''}
         </p>
       </Card>
 
@@ -250,33 +250,43 @@ function MovementDialog({
 }
 
 function SettingsDialog({ f, onClose }: { f: Fund; onClose: () => void }) {
-  const [fixed, setFixed] = useState(f.monthlyOverrideCents != null);
-  const [amount, setAmount] = useState<number | null>(
+  const [target, setTarget] = useState<number | null>(
+    f.targetOverrideCents ?? f.status?.targetCents ?? null,
+  );
+  const [monthly, setMonthly] = useState<number | null>(
     f.monthlyOverrideCents ?? f.status?.monthlyCents ?? null,
   );
   const save = useFundSettings();
   return (
-    <Dialog open onClose={onClose} title="Quota mensile del fondo">
+    <Dialog open onClose={onClose} title="Obiettivo e quota">
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          save.mutate(
-            { monthlyOverrideCents: fixed ? (amount ?? 0) : null },
-            { onSuccess: onClose },
-          );
+          save.mutate({ targetCents: target, monthlyCents: monthly }, { onSuccess: onClose });
         }}
       >
-        <label className="check">
-          <input type="radio" checked={!fixed} onChange={() => setFixed(false)} name="mode" />
-          <span>Calcolata: quanto manca all’obiettivo diviso i mesi che restano</span>
-        </label>
-        <label className="check">
-          <input type="radio" checked={fixed} onChange={() => setFixed(true)} name="mode" />
-          <span>Fissa, scelta da me</span>
-        </label>
-        {fixed ? (
-          <MoneyInput label="Quota mensile" value={amount} onChange={setAmount} required />
-        ) : null}
+        <MoneyInput
+          label="Obiettivo tra 5 anni"
+          value={target}
+          onChange={setTarget}
+          required
+          hint={
+            f.suggestedTargetCents
+              ? `Suggerito: ${money(f.suggestedTargetCents, { round: true })}, un anno di tasse`
+              : undefined
+          }
+        />
+        <MoneyInput
+          label="Quota mensile"
+          value={monthly}
+          onChange={setMonthly}
+          required
+          hint={
+            target
+              ? `Per arrivarci in tempo: ${money(Math.ceil(Math.max(0, target - (f.status?.balanceCents ?? 0)) / Math.max(1, f.status?.monthsLeft ?? 60)))} al mese`
+              : undefined
+          }
+        />
         {save.error ? <Alert kind="error">{save.error.message}</Alert> : null}
         <Button type="submit" loading={save.isPending}>
           Salva

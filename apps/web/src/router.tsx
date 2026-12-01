@@ -4,6 +4,7 @@ import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from './layouts/AuthLayout';
 import { GuestOnly, RequireAdmin, RequireAuth } from './layouts/guards';
 import { AdminPage } from './pages/admin/Admin';
+import { LandingPage } from './pages/landing/Landing';
 import { HelpPage } from './pages/help/Help';
 import { SubscriptionPage } from './pages/billing/Subscription';
 import { DashboardPage } from './pages/app/Dashboard';
@@ -22,6 +23,14 @@ import { VerifyEmailPage } from './pages/auth/VerifyEmail';
 import { PrivacyPage, TermsPage } from './pages/legal/Legal';
 
 const pages = [
+  {
+    path: '/scopri',
+    element: (
+      <GuestOnly>
+        <LandingPage />
+      </GuestOnly>
+    ),
+  },
   {
     element: <AuthLayout />,
     children: [

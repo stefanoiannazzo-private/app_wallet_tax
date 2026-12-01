@@ -471,7 +471,9 @@ export const fundSettings = pgTable('fund_settings', {
     .primaryKey()
     .references(() => users.id, { onDelete: 'cascade' }),
   startedOn: date('started_on').notNull(),
-  /** Quota fissa scelta dall'utente; null = quota calcolata. */
+  /** Obiettivo scelto dall'utente; null = un anno di imposta e contributi stimati. */
+  targetCents: money('target_cents'),
+  /** Quota mensile scelta dall'utente; null = quanto manca diviso i mesi rimasti. */
   monthlyOverrideCents: money('monthly_override_cents'),
   updatedAt: updatedAt(),
 });
@@ -493,4 +495,18 @@ export const fundMovements = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index('fund_movements_user_idx').on(t.userId, t.on)],
+);
+
+// ---------------------------------------------------------- Lista d'attesa (F3-07)
+
+export const waitlist = pgTable(
+  'waitlist',
+  {
+    id: id(),
+    email: text('email').notNull(),
+    /** Da dove arriva l'iscrizione (es. utm_source), per misurare i canali. */
+    source: text('source'),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('waitlist_email_unique').on(sql`lower(${t.email})`)],
 );

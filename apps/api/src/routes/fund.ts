@@ -14,7 +14,7 @@ import { badRequest, notFound } from '../lib/errors.js';
 import { parse } from '../lib/validate.js';
 import { buildOverview, isoToday } from '../services/overview.js';
 
-/** Fondo dei 5 anni (F4): salvadanaio virtuale con obiettivo di un anno di tasse. */
+/** Fondo dei 5 anni (F4): salvadanaio virtuale; obiettivo e quota li sceglie l'utente. */
 export default async function fundRoutes(app: FastifyInstance, opts: { db: Db; now: () => Date }) {
   const { db, now } = opts;
 
@@ -49,10 +49,14 @@ export default async function fundRoutes(app: FastifyInstance, opts: { db: Db; n
             contributionsCents: current.contributions.totalCents,
           }
         : null;
+    const suggestedTarget = targetSource
+      ? targetSource.taxCents + targetSource.contributionsCents
+      : null;
+    const target = settings?.targetCents ?? suggestedTarget;
     const status =
-      settings && targetSource
+      settings && target !== null
         ? fundStatus({
-            targetCents: targetSource.taxCents + targetSource.contributionsCents,
+            targetCents: target,
             balanceCents: balance,
             startedOn: settings.startedOn,
             today,
@@ -64,6 +68,9 @@ export default async function fundRoutes(app: FastifyInstance, opts: { db: Db; n
       startedOn: settings?.startedOn ?? null,
       targetSource,
       status,
+      suggestedTargetCents: suggestedTarget,
+      suggestedMonthlyCents: suggestedTarget !== null ? Math.ceil(suggestedTarget / 60) : null,
+      targetOverrideCents: settings?.targetCents ?? null,
       monthlyOverrideCents: settings?.monthlyOverrideCents ?? null,
       thisMonthCents: thisMonth,
       movements,
@@ -79,9 +86,15 @@ export default async function fundRoutes(app: FastifyInstance, opts: { db: Db; n
   app.post('/fund/start', async (req) => {
     const user = app.requireUser(req);
     await app.requireFeature(req, 'fondo_cinque_anni');
+    const input = parse(fundSettingsSchema, req.body);
     await db
       .insert(fundSettings)
-      .values({ userId: user.id, startedOn: isoToday(now()) })
+      .values({
+        userId: user.id,
+        startedOn: isoToday(now()),
+        targetCents: input.targetCents,
+        monthlyOverrideCents: input.monthlyCents,
+      })
       .onConflictDoNothing();
     return load(user.id);
   });
@@ -92,7 +105,11 @@ export default async function fundRoutes(app: FastifyInstance, opts: { db: Db; n
     const input = parse(fundSettingsSchema, req.body);
     const updated = await db
       .update(fundSettings)
-      .set({ monthlyOverrideCents: input.monthlyOverrideCents, updatedAt: new Date() })
+      .set({
+        targetCents: input.targetCents,
+        monthlyOverrideCents: input.monthlyCents,
+        updatedAt: new Date(),
+      })
       .where(eq(fundSettings.userId, user.id))
       .returning({ userId: fundSettings.userId });
     if (updated.length === 0) throw notFound('Fondo non ancora attivato');

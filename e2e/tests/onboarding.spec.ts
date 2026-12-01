@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { PASSWORD, uniqueEmail } from './helpers';
 
 test('registrazione, onboarding con due attività e primo piano', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/accedi');
   await expect(page.getByRole('heading', { name: 'Accedi' })).toBeVisible();
   await page.getByRole('link', { name: 'Registrati' }).click();
 

@@ -17,6 +17,7 @@ export function AdminPage() {
         users: number;
         profiles: number;
         subscriptions: { status: string; planId: string; n: number }[];
+        waitlist: number;
       }>('/admin/stats'),
   });
   return (
@@ -25,7 +26,10 @@ export function AdminPage() {
       {stats ? (
         <p className="muted small">
           {stats.users} utenti · {stats.profiles} profili completati ·{' '}
-          {stats.subscriptions.map((s) => `${s.n} ${s.planId} ${s.status}`).join(' · ')}
+          {stats.subscriptions.map((s) => `${s.n} ${s.planId} ${s.status}`).join(' · ')} ·{' '}
+          <a href={`${import.meta.env.VITE_API_URL ?? ''}/api/admin/waitlist.csv`} download>
+            {stats.waitlist} in lista d’attesa (CSV)
+          </a>
         </p>
       ) : null}
       <div className="tabs" role="tablist">

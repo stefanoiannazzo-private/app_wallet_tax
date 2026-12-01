@@ -3,9 +3,9 @@ import { monthFromIndex, monthIndex, type IsoDate } from './dates.js';
 /**
  * Fondo dei 5 anni (F4): un salvadanaio virtuale, nessun denaro custodito.
  *
- * Regola (proposta, in attesa di conferma): obiettivo = un anno di imposta e contributi stimati;
- * quota mensile = quanto manca all'obiettivo diviso i mesi che restano dei 60, così chi resta
- * indietro recupera e chi preleva vede salire la quota. Si può impostare una quota fissa.
+ * Regola (decisa il 1/12/2026): obiettivo e quota mensile li sceglie l'utente. L'app suggerisce
+ * come obiettivo un anno di imposta e contributi stimati; se l'utente non fissa la quota, vale
+ * quanto manca all'obiettivo diviso i mesi che restano dei 60.
  */
 export const FUND_HORIZON_MONTHS = 60;
 

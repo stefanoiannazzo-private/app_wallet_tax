@@ -29,6 +29,20 @@
       "when": 1796116808899,
       "tag": "0003_fondo",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796117101401,
+      "tag": "0004_lista_attesa",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796117125209,
+      "tag": "0005_obiettivo_fondo",
+      "breakpoints": true
     }
   ]
 }

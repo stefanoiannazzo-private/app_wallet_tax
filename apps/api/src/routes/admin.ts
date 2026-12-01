@@ -12,6 +12,7 @@ import {
   subscriptions,
   taxParameters,
   users,
+  waitlist,
 } from '../db/schema.js';
 import { badRequest, notFound } from '../lib/errors.js';
 import { parse } from '../lib/validate.js';
@@ -25,6 +26,22 @@ export default async function adminRoutes(app: FastifyInstance, opts: { db: Db }
     app.requireAdmin(req);
   });
 
+  /** Lista d'attesa in CSV (F3-07). */
+  app.get('/admin/waitlist.csv', async (_req, reply) => {
+    const rows = await db.select().from(waitlist).orderBy(asc(waitlist.createdAt));
+    const csv = [
+      'email;fonte;data',
+      ...rows.map(
+        (r) =>
+          `${r.email};${(r.source ?? '').replace(/[;\r\n]/g, ' ')};${r.createdAt.toISOString()}`,
+      ),
+    ].join('\r\n');
+    reply
+      .header('content-type', 'text/csv; charset=utf-8')
+      .header('content-disposition', 'attachment; filename="lista-attesa.csv"');
+    return csv;
+  });
+
   app.get('/admin/stats', async () => {
     const [u] = await db.select({ n: sql<number>`count(*)::int` }).from(users);
     const [p] = await db.select({ n: sql<number>`count(*)::int` }).from(fiscalProfiles);
@@ -36,7 +53,8 @@ export default async function adminRoutes(app: FastifyInstance, opts: { db: Db }
       })
       .from(subscriptions)
       .groupBy(subscriptions.status, subscriptions.planId);
-    return { users: u?.n ?? 0, profiles: p?.n ?? 0, subscriptions: subs };
+    const [w] = await db.select({ n: sql<number>`count(*)::int` }).from(waitlist);
+    return { users: u?.n ?? 0, profiles: p?.n ?? 0, subscriptions: subs, waitlist: w?.n ?? 0 };
   });
 
   // ---------------------------------------------------------- Piani e funzioni

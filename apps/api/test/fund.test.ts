@@ -25,11 +25,14 @@ describe('fondo dei 5 anni', () => {
     expect(f.targetSource.taxCents).toBeGreaterThan(0);
   });
 
-  it('attivato, obiettivo = imposta + contributi stimati e quota in 60 mesi', async () => {
-    const f = (await c.post('/api/fund/start')).json();
+  it('suggerisce un anno di tasse in 60 quote; senza scelte usa il suggerimento', async () => {
+    const before = (await c.get('/api/fund')).json();
+    const target = before.targetSource.taxCents + before.targetSource.contributionsCents;
+    expect(before.suggestedTargetCents).toBe(target);
+    expect(before.suggestedMonthlyCents).toBe(Math.ceil(target / 60));
+    const f = (await c.post('/api/fund/start', { targetCents: null, monthlyCents: null })).json();
     expect(f.active).toBe(true);
     expect(f.startedOn).toBe('2026-12-01');
-    const target = f.targetSource.taxCents + f.targetSource.contributionsCents;
     expect(f.status.targetCents).toBe(target);
     expect(f.status.monthlyCents).toBe(Math.ceil(target / 60));
   });
@@ -68,11 +71,19 @@ describe('fondo dei 5 anni', () => {
     expect(undone.status.balanceCents).toBe(50_000);
   });
 
-  it('quota fissa scelta dall utente', async () => {
-    const f = (await c.put('/api/fund/settings', { monthlyOverrideCents: 12_345 })).json();
+  it("obiettivo e quota scelti dall'utente", async () => {
+    const f = (
+      await c.put('/api/fund/settings', { targetCents: 1_000_000, monthlyCents: 12_345 })
+    ).json();
+    expect(f.status.targetCents).toBe(1_000_000);
     expect(f.status.monthlyCents).toBe(12_345);
-    const back = (await c.put('/api/fund/settings', { monthlyOverrideCents: null })).json();
-    expect(back.status.monthlyCents).not.toBe(12_345);
+    expect(f.targetOverrideCents).toBe(1_000_000);
+    const bad = await c.put('/api/fund/settings', { targetCents: 0, monthlyCents: null });
+    expect(bad.statusCode).toBe(400);
+    const back = (
+      await c.put('/api/fund/settings', { targetCents: null, monthlyCents: null })
+    ).json();
+    expect(back.status.targetCents).toBe(back.suggestedTargetCents);
   });
 
   it('un altro utente non vede né cancella i movimenti', async () => {

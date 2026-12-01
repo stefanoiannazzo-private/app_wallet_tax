@@ -931,3 +931,116 @@ textarea {
 .num.negative {
   color: var(--danger);
 }
+
+/* Landing (F3-07) */
+.landing {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 1rem 3rem;
+}
+.landing-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 0;
+}
+.landing-hero {
+  padding: 3rem 0 2.5rem;
+  max-width: 720px;
+}
+.landing-hero h1 {
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0.5rem 0 1rem;
+}
+.landing-kicker {
+  color: var(--accent);
+  font-weight: 600;
+  margin: 0;
+}
+.landing-lead {
+  font-size: 1.15rem;
+  color: var(--muted);
+  line-height: 1.55;
+  margin-bottom: 1.5rem;
+}
+.landing-form {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.landing-form-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.landing-form-row input {
+  flex: 1 1 240px;
+  width: auto;
+}
+.landing-section {
+  padding: 2.5rem 0;
+  border-top: 1px solid var(--border);
+}
+.landing-section h2 {
+  font-size: 1.6rem;
+  margin: 0 0 1.25rem;
+}
+.landing-section h3 {
+  font-size: 1.05rem;
+  margin: 0 0 0.35rem;
+}
+.landing-section p {
+  margin: 0;
+  line-height: 1.5;
+}
+.landing-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 720px) {
+  .landing-steps {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.landing-steps li {
+  display: flex;
+  gap: 0.75rem;
+}
+.landing-step-n {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.landing-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+.landing-grid .card {
+  margin: 0;
+}
+.landing-trust ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.75rem;
+  line-height: 1.5;
+}
+.landing-cta {
+  max-width: 720px;
+}
+.landing-foot {
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
+}

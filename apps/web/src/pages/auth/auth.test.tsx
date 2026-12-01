@@ -21,11 +21,13 @@ const me = {
 };
 
 describe('accesso', () => {
-  it('senza sessione porta al login', async () => {
+  it('senza sessione la home mostra la presentazione, le altre pagine il login', async () => {
     mockApi({});
     const router = renderApp('/');
-    await screen.findByRole('heading', { name: 'Accedi' });
-    expect(router.state.location.pathname).toBe('/accedi');
+    await screen.findByRole('heading', { level: 1, name: /tasse/i });
+    expect(router.state.location.pathname).toBe('/scopri');
+    const other = renderApp('/scadenze');
+    await waitFor(() => expect(other.state.location.pathname).toBe('/accedi'));
   });
 
   it("mostra l'errore di credenziali e poi entra", async () => {

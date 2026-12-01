@@ -1,6 +1,7 @@
 import type {
   Fund,
   FundMovementInput,
+  FundSettingsInput,
   Overview,
   PaymentDetails,
   OverviewMissing,
@@ -218,7 +219,7 @@ function useFundMutation<T>(fn: (input: T) => Promise<Fund>) {
 }
 
 export const useStartFund = () =>
-  useFundMutation<void>(() => api<Fund>('/fund/start', { method: 'POST', body: {} }));
+  useFundMutation<FundSettingsInput>((s) => api<Fund>('/fund/start', { method: 'POST', body: s }));
 export const useAddFundMovement = () =>
   useFundMutation<FundMovementInput>((m) =>
     api<Fund>('/fund/movements', { method: 'POST', body: m }),
@@ -226,6 +227,6 @@ export const useAddFundMovement = () =>
 export const useDeleteFundMovement = () =>
   useFundMutation<string>((id) => api<Fund>(`/fund/movements/${id}`, { method: 'DELETE' }));
 export const useFundSettings = () =>
-  useFundMutation<{ monthlyOverrideCents: number | null }>((s) =>
+  useFundMutation<FundSettingsInput>((s) =>
     api<Fund>('/fund/settings', { method: 'PUT', body: s }),
   );
