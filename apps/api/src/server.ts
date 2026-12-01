@@ -36,6 +36,9 @@ async function start() {
   const stopReminders = config.REMINDERS_ENABLED
     ? scheduleReminders({ db: handle.db, mailer, push, appUrl: config.APP_URL }, app.log)
     : () => {};
+  process.on('unhandledRejection', (err) =>
+    app.log.error({ err }, 'Promise rifiutata non gestita'),
+  );
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     process.on(signal, async () => {
       stopReminders();

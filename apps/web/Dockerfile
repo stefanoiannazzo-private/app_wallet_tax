@@ -13,7 +13,8 @@ COPY apps/web apps/web
 COPY packages packages
 ARG VITE_API_URL
 ARG VITE_APP_ENV=production
-ENV VITE_API_URL=$VITE_API_URL VITE_APP_ENV=$VITE_APP_ENV
+ARG VITE_APP_VERSION=dev
+ENV VITE_API_URL=$VITE_API_URL VITE_APP_ENV=$VITE_APP_ENV VITE_APP_VERSION=$VITE_APP_VERSION
 RUN pnpm --filter @wallet/web exec vite build
 
 FROM nginx:1.27-alpine

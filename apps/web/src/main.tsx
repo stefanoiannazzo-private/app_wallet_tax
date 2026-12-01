@@ -4,9 +4,11 @@ import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router';
 import { registerSW } from 'virtual:pwa-register';
 import { ApiError } from './lib/api';
+import { installErrorReporting } from './lib/telemetry';
 import { router } from './router';
 import './styles.css';
 
+installErrorReporting();
 registerSW({ immediate: true });
 
 const queryClient = new QueryClient({

@@ -46,6 +46,7 @@ jobs:
           docker build -f apps/web/Dockerfile \
             --build-arg VITE_API_URL="${{ vars.API_URL }}" \
             --build-arg VITE_APP_ENV="${{ github.event.inputs.environment || 'staging' }}" \
+            --build-arg VITE_APP_VERSION="$TAG" \
             -t "$REGISTRY/web-${{ github.event.inputs.environment || 'staging' }}:$TAG" .
           docker push "$REGISTRY/web-${{ github.event.inputs.environment || 'staging' }}:$TAG"
 

@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router';
+import { RouteError } from './components/RouteError';
 import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from './layouts/AuthLayout';
 import { GuestOnly, RequireAdmin, RequireAuth } from './layouts/guards';
@@ -18,7 +19,7 @@ import { ResetPasswordPage } from './pages/auth/ResetPassword';
 import { VerifyEmailPage } from './pages/auth/VerifyEmail';
 import { PrivacyPage, TermsPage } from './pages/legal/Legal';
 
-export const routes = [
+const pages = [
   {
     element: <AuthLayout />,
     children: [
@@ -89,5 +90,8 @@ export const routes = [
   },
   { path: '*', element: <Navigate to="/" replace /> },
 ];
+
+/** Tutte le schermate sotto un'unica pagina d'errore (F1-16). */
+export const routes = [{ errorElement: <RouteError />, children: pages }];
 
 export const router = createBrowserRouter(routes);

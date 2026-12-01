@@ -2,7 +2,10 @@ import cookie from '@fastify/cookie';
 import multipart from '@fastify/multipart';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
+import { sql } from 'drizzle-orm';
 import Fastify, { type FastifyError } from 'fastify';
+import { randomUUID } from 'node:crypto';
+import telemetryRoutes from './routes/telemetry.js';
 import type { Config } from './config.js';
 import type { Db } from './db/client.js';
 import { HttpError } from './lib/errors.js';
@@ -48,6 +51,12 @@ export function buildApp(config: Config, deps: Deps) {
           },
     trustProxy: true,
     bodyLimit: 1024 * 1024,
+    // Un id per richiesta, ripreso dal proxy se c'è: lega log, errori e segnalazioni del client.
+    requestIdHeader: 'x-request-id',
+    genReqId: () => randomUUID(),
+  });
+  app.addHook('onSend', async (req, reply) => {
+    reply.header('x-request-id', req.id);
   });
 
   app.register(cors, { origin: config.CORS_ORIGIN, credentials: true });
@@ -75,8 +84,10 @@ export function buildApp(config: Config, deps: Deps) {
     if (err.validation || (err.statusCode && err.statusCode < 500)) {
       return reply.code(err.statusCode ?? 400).send({ error: 'bad_request', message: err.message });
     }
-    req.log.error(err);
-    return reply.code(500).send({ error: 'internal', message: 'Errore inatteso, riprova' });
+    req.log.error({ err, route: req.routeOptions.url }, 'Errore non gestito');
+    return reply
+      .code(500)
+      .send({ error: 'internal', message: 'Errore inatteso, riprova', requestId: req.id });
   });
 
   app.get('/health', async () => ({
@@ -84,6 +95,17 @@ export function buildApp(config: Config, deps: Deps) {
     env: config.APP_ENV,
     version: config.APP_VERSION,
   }));
+
+  /** Pronto a servire: risponde anche il database. Per il controllo di salute del container. */
+  app.get('/health/ready', async (_req, reply) => {
+    try {
+      await deps.db.execute(sql`select 1`);
+      return { status: 'ok', db: 'ok' };
+    } catch (err) {
+      app.log.error({ err }, 'Database non raggiungibile');
+      return reply.code(503).send({ status: 'error', db: 'unreachable' });
+    }
+  });
 
   app.register(
     async (api) => {
@@ -105,6 +127,7 @@ export function buildApp(config: Config, deps: Deps) {
       await api.register(fiscalRoutes, { db: deps.db, now });
       await api.register(documentRoutes, { db: deps.db, storage: deps.storage });
       await api.register(eventRoutes, { db: deps.db });
+      await api.register(telemetryRoutes);
       await api.register(notificationRoutes, {
         db: deps.db,
         push: deps.push ?? new DisabledPushSender(),
