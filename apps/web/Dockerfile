@@ -7,9 +7,10 @@ WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY apps/web/package.json apps/web/
 COPY packages/tax-engine/package.json packages/tax-engine/
+COPY packages/shared/package.json packages/shared/
 RUN pnpm install --frozen-lockfile --filter @wallet/web...
 COPY apps/web apps/web
-COPY packages/tax-engine packages/tax-engine
+COPY packages packages
 ARG VITE_API_URL
 ARG VITE_APP_ENV=production
 ENV VITE_API_URL=$VITE_API_URL VITE_APP_ENV=$VITE_APP_ENV

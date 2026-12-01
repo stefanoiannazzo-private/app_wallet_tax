@@ -6,9 +6,10 @@ WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY apps/api/package.json apps/api/
 COPY packages/tax-engine/package.json packages/tax-engine/
+COPY packages/shared/package.json packages/shared/
 RUN pnpm install --frozen-lockfile --filter @wallet/api...
 COPY apps/api apps/api
-COPY packages/tax-engine packages/tax-engine
+COPY packages packages
 RUN pnpm --filter @wallet/api build \
  && pnpm --filter @wallet/api deploy --prod --legacy /out \
  && cp -r apps/api/dist apps/api/drizzle /out/
