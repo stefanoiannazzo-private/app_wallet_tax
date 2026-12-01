@@ -54,6 +54,11 @@ export type Config = z.infer<typeof schema>;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const config = schema.parse(env);
+  // In sviluppo l'app parte senza configurazione: database su file locale e migrazioni automatiche.
+  if (config.NODE_ENV === 'development' && !config.DATABASE_URL) {
+    config.DATABASE_URL = 'pglite:./.data/dev';
+    if (env.RUN_MIGRATIONS === undefined) config.RUN_MIGRATIONS = true;
+  }
   if (config.NODE_ENV === 'production' && !config.STORAGE_SECRET) {
     throw new Error('STORAGE_SECRET è obbligatorio in produzione');
   }

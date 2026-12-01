@@ -18,11 +18,10 @@ docs/adr               Decisioni di prodotto e di architettura
 ```bash
 corepack enable
 pnpm install
-cp apps/api/.env.example apps/api/.env
-# Senza Docker: in apps/api/.env usa DATABASE_URL=pglite:./.data/dev
-# Con Docker:   docker compose up -d db
 pnpm dev
 ```
+
+Serve solo Node 22 (https://nodejs.org, versione LTS). Senza configurazione l'API usa un database su file locale (`apps/api/.data/dev`) e applica le migrazioni da sola. Per personalizzare copia `apps/api/.env.example` in `apps/api/.env`; per usare PostgreSQL avvia `docker compose up -d db` e imposta `DATABASE_URL` nel file.
 
 La PWA è su http://localhost:5173, l'API su http://localhost:3000. Le email (verifica, reset password) in sviluppo vengono stampate nel terminale dell'API. Con `SUPERADMIN_EMAIL` nel file `.env`, l'account registrato con quella email apre il pannello admin.
 
