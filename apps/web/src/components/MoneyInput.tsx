@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 
 function toText(cents: number | null | undefined) {
   if (cents === null || cents === undefined) return '';
@@ -30,10 +30,12 @@ export function MoneyInput({
   const [text, setText] = useState(toText(value));
   const [invalid, setInvalid] = useState(false);
 
-  useEffect(() => {
-    // Aggiorna il testo solo se il valore cambia dall'esterno.
-    setText((t) => (parse(t) === value ? t : toText(value)));
-  }, [value]);
+  const [prev, setPrev] = useState(value);
+  if (prev !== value) {
+    // Il valore è cambiato dall'esterno: riallinea il testo (pattern "stato derivato" di React).
+    setPrev(value);
+    if (parse(text) !== value) setText(toText(value));
+  }
 
   return (
     <div className="field">
