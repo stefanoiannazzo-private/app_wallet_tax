@@ -2,6 +2,7 @@ import {
   closedYearSchema,
   estimateSchema,
   paymentSchema,
+  paymentDetailsSchema,
   profileSchema,
   savingSchema,
   taxReturnSchema,
@@ -131,6 +132,25 @@ export default async function fiscalRoutes(app: FastifyInstance, opts: Options) 
         })),
       );
     });
+    const params = paramsForYear(await loadParameters(db), currentYear());
+    return profileDto((await loadProfile(db, user.id))!, params);
+  });
+
+  app.put('/profile/payment-details', async (req) => {
+    const user = app.requireUser(req);
+    const input = parse(paymentDetailsSchema, req.body);
+    const empty = (v: string | null) => (v === null || v === '' ? null : v);
+    const updated = await db
+      .update(fiscalProfiles)
+      .set({
+        taxCode: empty(input.taxCode),
+        inpsOfficeCode: empty(input.inpsOfficeCode),
+        inpsPosition: empty(input.inpsPosition),
+        updatedAt: new Date(),
+      })
+      .where(eq(fiscalProfiles.userId, user.id))
+      .returning({ userId: fiscalProfiles.userId });
+    if (updated.length === 0) throw notFound('Profilo fiscale non ancora compilato');
     const params = paramsForYear(await loadParameters(db), currentYear());
     return profileDto((await loadProfile(db, user.id))!, params);
   });

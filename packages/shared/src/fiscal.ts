@@ -53,7 +53,25 @@ export interface Profile {
   cassaRateBp: number | null;
   cassaMinimumCents: number | null;
   activities: { atecoCode: string; shareBp: number; groupLabel: string; coefficientBp: number }[];
+  paymentDetails: PaymentDetails;
 }
+
+/** Dati anagrafici che servono solo per il prospetto F24 (F5-02). Tutti facoltativi. */
+export const paymentDetailsSchema = z.object({
+  taxCode: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^([A-Z0-9]{16}|\d{11})$/, 'Codice fiscale non valido')
+    .nullable(),
+  inpsOfficeCode: z
+    .string()
+    .trim()
+    .regex(/^\d{4}$/, 'Il codice sede INPS ha 4 cifre')
+    .nullable(),
+  inpsPosition: z.string().trim().max(20, 'Posizione INPS troppo lunga').nullable(),
+});
+export type PaymentDetails = z.output<typeof paymentDetailsSchema>;
 
 /** Anno chiuso non ancora dichiarato: totale ricavi inserito a mano (+ dati facoltativi). */
 export const closedYearSchema = z.object({

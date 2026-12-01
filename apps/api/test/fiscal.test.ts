@@ -58,6 +58,29 @@ describe('profilo, dichiarazione e panoramica', () => {
     });
   });
 
+  it("salva i dati per l'F24 e rifiuta un codice sede sbagliato", async () => {
+    const bad = await c.put('/api/profile/payment-details', {
+      taxCode: null,
+      inpsOfficeCode: '12',
+      inpsPosition: null,
+    });
+    expect(bad.statusCode).toBe(400);
+    const ok = await c.put('/api/profile/payment-details', {
+      taxCode: 'rssmra80a01h501u',
+      inpsOfficeCode: '7000',
+      inpsPosition: null,
+    });
+    expect(ok.statusCode).toBe(200);
+    expect(ok.json().paymentDetails).toEqual({
+      taxCode: 'RSSMRA80A01H501U',
+      inpsOfficeCode: '7000',
+      inpsPosition: null,
+    });
+    // Salvare il profilo fiscale non cancella i dati F24.
+    await c.put('/api/profile', profile);
+    expect((await c.get('/api/profile')).json().paymentDetails.taxCode).toBe('RSSMRA80A01H501U');
+  });
+
   it('con la dichiarazione calcola scadenze e piano mensile', async () => {
     const ret = await c.put('/api/tax-returns/2025', {
       totalRevenueCents: 5_000_000,

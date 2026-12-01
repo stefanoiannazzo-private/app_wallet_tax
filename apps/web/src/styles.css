@@ -719,3 +719,84 @@ input[type='radio'] {
   padding: 0;
   accent-color: var(--accent);
 }
+
+/* Riepilogo e prospetto F24 (F5-01, F5-02) */
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px;
+  background: var(--surface);
+}
+.segmented button {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font: inherit;
+  cursor: pointer;
+}
+.segmented button.active {
+  background: var(--accent);
+  color: var(--surface);
+}
+.report-actions {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.report-head h2 {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.25rem;
+}
+.report h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+ul.plain {
+  list-style: none;
+  padding: 0;
+  margin: 0.25rem 0 0;
+}
+.f24-codes td:first-child {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 600;
+}
+.copy-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@media print {
+  :root {
+    --bg: #fff;
+    --surface: #fff;
+    --surface-2: #fff;
+    --text: #000;
+    --muted: #444;
+    --border: #bbb;
+    --shadow: none;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .topbar,
+  .topnav,
+  .bottomnav,
+  .no-print,
+  .install-banner {
+    display: none !important;
+  }
+  .card {
+    box-shadow: none;
+    border: 1px solid var(--border);
+    break-inside: avoid;
+  }
+  main.content {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+}

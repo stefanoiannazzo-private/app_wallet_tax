@@ -1,5 +1,6 @@
 import type {
   Overview,
+  PaymentDetails,
   OverviewMissing,
   Profile,
   ProfileInput,
@@ -69,6 +70,15 @@ export function useSaveProfile() {
   return useMutation({
     mutationFn: (input: ProfileInput) => api<Profile>('/profile', { method: 'PUT', body: input }),
     onSuccess: refresh,
+  });
+}
+
+export function usePaymentDetails() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: PaymentDetails) =>
+      api<Profile>('/profile/payment-details', { method: 'PUT', body: input }),
+    onSuccess: (p) => qc.setQueryData(['profile'], p),
   });
 }
 

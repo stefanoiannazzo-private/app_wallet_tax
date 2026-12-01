@@ -1,6 +1,6 @@
 import type { Overview, OverviewDeadline } from '@wallet/shared';
 import { useState } from 'react';
-import { Navigate } from 'react-router';
+import { Link, Navigate } from 'react-router';
 import { Dialog } from '../../components/Dialog';
 import { MoneyInput } from '../../components/MoneyInput';
 import { Alert, Button, Field, Loading } from '../../components/ui';
@@ -26,7 +26,12 @@ export function DeadlinesPage() {
 
   return (
     <div>
-      <h1>Scadenzario</h1>
+      <div className="row">
+        <h1 className="spacer">Scadenzario</h1>
+        <Link to="/riepilogo" className="small">
+          Riepilogo per il commercialista
+        </Link>
+      </div>
       <p className="muted">
         Saldo, acconti, contributi ed eventi straordinari fino a giugno {o.currentYear + 1}. Quando
         paghi con F24, segna qui il versamento: il piano si aggiorna.
@@ -76,6 +81,11 @@ export function DeadlinesPage() {
                       ))}
                     </ul>
                   </details>
+                  {!d.eventId && d.status !== 'pagata' ? (
+                    <Link to={`/scadenze/${encodeURIComponent(d.key)}/f24`} className="small">
+                      Prospetto F24
+                    </Link>
+                  ) : null}
                   {d.payment ? (
                     <span className="small muted">
                       Versati {money(d.payment.amountCents)} il {date(d.payment.paidOn)}

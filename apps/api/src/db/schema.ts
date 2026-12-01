@@ -157,6 +157,10 @@ export const fiscalProfiles = pgTable('fiscal_profiles', {
   /** Casse professionali: aliquota e contributo minimo (SEMPLIFICAZIONE, vedi motore). */
   cassaRateBp: integer('cassa_rate_bp'),
   cassaMinimumCents: money('cassa_minimum_cents'),
+  /** Dati per il prospetto F24 (facoltativi). */
+  taxCode: text('tax_code'),
+  inpsOfficeCode: text('inps_office_code'),
+  inpsPosition: text('inps_position'),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });

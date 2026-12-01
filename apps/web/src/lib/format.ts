@@ -1,8 +1,14 @@
-const eur = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' });
+// useGrouping 'always': "4.500,00 €" e non "4500,00 €" (in italiano Intl non separa le migliaia sotto 10.000).
+const eur = new Intl.NumberFormat('it-IT', {
+  style: 'currency',
+  currency: 'EUR',
+  useGrouping: 'always',
+});
 const eur0 = new Intl.NumberFormat('it-IT', {
   style: 'currency',
   currency: 'EUR',
   maximumFractionDigits: 0,
+  useGrouping: 'always',
 });
 
 /** Centesimi → "1.234,56 €". */

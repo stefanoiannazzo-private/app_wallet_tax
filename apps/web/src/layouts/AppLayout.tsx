@@ -42,23 +42,25 @@ export function AppLayout() {
       </header>
       <main className="content">
         {me && !me.emailVerified ? (
-          <Alert kind="warning">
-            Conferma la tua email con il link che ti abbiamo inviato.{' '}
-            {resent ? (
-              'Email inviata di nuovo.'
-            ) : (
-              <button
-                className="link"
-                onClick={() =>
-                  api('/auth/resend-verification', { method: 'POST', body: {} }).then(() =>
-                    setResent(true),
-                  )
-                }
-              >
-                Invia di nuovo
-              </button>
-            )}
-          </Alert>
+          <div className="no-print">
+            <Alert kind="warning">
+              Conferma la tua email con il link che ti abbiamo inviato.{' '}
+              {resent ? (
+                'Email inviata di nuovo.'
+              ) : (
+                <button
+                  className="link"
+                  onClick={() =>
+                    api('/auth/resend-verification', { method: 'POST', body: {} }).then(() =>
+                      setResent(true),
+                    )
+                  }
+                >
+                  Invia di nuovo
+                </button>
+              )}
+            </Alert>
+          </div>
         ) : null}
         <Outlet />
       </main>

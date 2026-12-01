@@ -9,6 +9,11 @@ export const FEATURES = [
   { key: 'archivio_documenti', description: 'Caricamento e archivio di PDF e foto' },
   { key: 'correzione_stima', description: "Correzione della stima dei ricavi in corso d'anno" },
   { key: 'avvisi_soglie', description: 'Avvisi su soglie e cambio di aliquota' },
+  {
+    key: 'export_commercialista',
+    description: 'Riepilogo annuale in PDF e CSV per il commercialista',
+  },
+  { key: 'prospetto_f24', description: "Prospetto per compilare l'F24 di ogni scadenza" },
 ] as const;
 export type FeatureKey = (typeof FEATURES)[number]['key'];
 

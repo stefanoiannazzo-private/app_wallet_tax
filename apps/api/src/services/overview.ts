@@ -62,6 +62,11 @@ export function profileDto(
           coefficientBp: g.coefficientBp,
         };
       }),
+    paymentDetails: {
+      taxCode: p.row.taxCode,
+      inpsOfficeCode: p.row.inpsOfficeCode,
+      inpsPosition: p.row.inpsPosition,
+    },
   };
 }
 
