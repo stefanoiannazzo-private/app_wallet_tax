@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="it" data-type="software" data-radius="sharp" data-ground="sage" data-buttons="solid" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wallet Tax: tasse e INPS dei forfettari in una quota mensile</title>
+<meta name="description" content="L'app che calcola quanto mettere da parte ogni mese per imposta sostitutiva e contributi, con scadenze, prospetto F24 e fondo dei 5 anni.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Wallet Tax: tasse e INPS dei forfettari in una quota mensile">
+<meta property="og:description" content="Quanto mettere da parte ogni mese per imposta sostitutiva e contributi, con scadenze e prospetto F24.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<!-- <link rel="canonical" href="https://[dominio del cliente]/"> : da attivare quando il dominio è deciso -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #ffffff; --p-surface: #f3f5f4; --p-ink: #1d2422; --p-muted: #6a6f6e;
+  --p-accent: #0f766e; --p-accent-ink: #ffffff; --p-action: #0f766e; --p-action-ink: #ffffff;
+  --p-inv-bg: #1d2422; --p-inv-surface: #2a312f; --p-inv-ink: #ffffff; --p-inv-muted: #a1a4a3;
+  --p-inv-accent: #ffffff; --p-inv-accent-ink: #1d2422; --p-inv-action: #ffffff; --p-inv-action-ink: #1d2422;
+  --font-display: "Instrument Sans", system-ui, sans-serif;
+  --font-text: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.028em;
+  --display-tracking-xl: -0.036em;
+  --display-stretch: 96%;
+  --ly-scale: 1.04;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/stat/fragment.css">
+<link rel="stylesheet" href="assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
+<link rel="stylesheet" href="assets/ui/files/fragment.css">
+<link rel="stylesheet" href="assets/ui/slider/fragment.css">
+<link rel="stylesheet" href="assets/moments/counter-rolls/moment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/counter-rolls/moment.js">
+<!-- page CSS: only what sits inside a visual and the kit lacks, and one --p-h per card group -->
+<style>
+  /* the client's own logo in the nav and the footer */
+  .nav__logo .logo { width: 24px; height: 24px; flex: none; }
+
+  /* the app's overview, drawn as the PWA shows it (hero frame) */
+  .wt { width: 440px; font-family: var(--ui-font); color: var(--u-ink); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow, 0 1px 2px rgba(0,0,0,.06), 0 12px 32px rgba(0,0,0,.10)); overflow: hidden; font-size: 13px; line-height: 1.45; }
+  .wt__bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--u-line); font-weight: 500; }
+  .wt__bar svg { width: 18px; height: 18px; }
+  .wt__bar .ui-meta { margin-left: auto; }
+  .wt__body { padding: 16px; display: grid; gap: 16px; }
+  .wt__quota { display: grid; gap: 4px; }
+  .wt__label { font-size: 12px; color: var(--u-muted); }
+  .wt__big { font-size: 34px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .wt__track { height: 8px; border-radius: 4px; background: var(--u-fill-2); overflow: hidden; }
+  .wt__track i { display: block; height: 100%; width: var(--k, 47%); background: var(--u-accent); border-radius: 4px; }
+  .wt__split { display: flex; justify-content: space-between; font-size: 12px; color: var(--u-muted); font-variant-numeric: tabular-nums; }
+  .wt__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--u-line); }
+  .wt__list li { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--u-line); }
+  .wt__date { font-size: 12px; color: var(--u-muted); }
+  .wt__what b { font-weight: 500; display: block; }
+  .wt__what span { font-size: 12px; color: var(--u-muted); }
+  .wt__amt { font-variant-numeric: tabular-nums; font-weight: 500; }
+
+  /* the F24 sheet in the app frame's open pane */
+  .f24 { padding: 20px 24px; font-family: var(--ui-font); font-size: 13px; color: var(--u-ink); background: var(--u-bg); display: grid; gap: 16px; }
+  .f24__head { display: flex; align-items: center; gap: 12px; }
+  .f24__head .ui-title { font-size: 15px; }
+  .f24__head .ui-btn { margin-left: auto; }
+  .f24__who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; padding: 12px 0; border-top: 1px solid var(--u-line); border-bottom: 1px solid var(--u-line); }
+  .f24__who span { display: block; font-size: 12px; color: var(--u-muted); }
+  .f24__who b { font-weight: 500; font-family: var(--ui-mono); font-size: 12.5px; }
+  .f24__sec { display: grid; gap: 4px; }
+  .f24__sec > .ui-meta { margin-bottom: 4px; }
+  .f24__row { display: grid; grid-template-columns: 72px 80px 1fr 96px; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--u-line); font-variant-numeric: tabular-nums; }
+  .f24__row--h { font-size: 12px; color: var(--u-muted); padding-top: 0; }
+  .f24__row code { font-family: var(--ui-mono); font-size: 12.5px; }
+  .f24__row .r { text-align: right; }
+  .f24__row.is-on { background: var(--u-tint); box-shadow: inset 2px 0 0 var(--u-accent); padding-left: 8px; margin-left: -8px; }
+  .f24__tot { display: flex; justify-content: space-between; font-weight: 500; font-size: 15px; padding-top: 4px; font-variant-numeric: tabular-nums; }
+  @media (max-width: 639px) { .f24 { padding: 16px; } .f24__row { grid-template-columns: 52px 52px 1fr 80px; gap: 8px; } .f24__who { grid-template-columns: 1fr; } }
+
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+
+  #funzioni .panel { --p-h: 300px; }
+  @media (min-width: 640px) and (max-width: 1023px) { #funzioni .panel { --p-h: 200px; } #funzioni .grid > .card { grid-column: 1 / -1; } }
+  @media (max-width: 639px) { #funzioni .panel { --p-h: 160px; } }
+  @media (max-width: 1279px) { .hero__media .wt { width: 372px; } .hero__media .at-rise { --ax: max(24px, 50% - 186px) !important; } }
+  .card--plan > .t-stat { font: var(--display-weight) var(--t-stat)/1.1 var(--font-display); letter-spacing: -0.02em; }
+  #contact .close__word { line-height: 1; font-size: min(calc((100vw - 2 * var(--gut)) / 4.5), 284px); }
+  /* the help page's contact form, as the app shows it (#faq) */
+  .help { width: 100%; font-family: var(--ui-font); font-size: 13px; color: var(--u-ink); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); padding: 16px; display: grid; gap: 12px; }
+  .help__lbl { font-size: 12px; color: var(--u-muted); }
+  .help__opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .help__opts li { padding: 8px 12px; border: 1px solid var(--u-line-2); border-radius: var(--u-r3); }
+  .help__opts li.is-on { border-color: var(--u-accent); box-shadow: inset 0 0 0 1px var(--u-accent); }
+  #faq .frame { height: 340px; }
+  @media (min-width: 1024px) and (max-width: 1279px) { #faq .frame { height: 220px; } }
+  @media (min-width: 640px) and (max-width: 1023px) { #faq > .wrap.grid { grid-template-columns: repeat(12, minmax(0, 1fr)); } #faq .span-5 { grid-column: 1 / span 5; } #faq .faq { grid-column: 7 / -1; } #faq .frame { height: 440px; } }
+  @media (max-width: 639px) { #fondo .span-5 > p.muted { display: none; } #faq .frame { height: 320px; } }
+
+  /* the plans and the figures under them */
+  .plan-figs { margin-top: var(--s-10); }
+  @media (min-width: 640px) and (max-width: 1023px) { #pricing { --h: 2; } }
+  @media (max-width: 639px) { .plan-figs { margin-top: var(--s-8); } }
+  @media (min-width: 1024px) and (max-width: 1279px) { #fondo .frame--split { --ratio: 110%; } }
+  .plan-fig { border-top: 1px solid var(--line); padding-top: var(--s-4); display: grid; gap: var(--s-2); }
+</style>
+</head>
+<body>
+<!-- type: software (fintech: app per partite IVA forfettarie)
+     deal: hero split (deal.mjs), nav nav-centre (dealt nav-cards, re-dealt: one product, no picture cards),
+     close close-word, footer footer-columns, rhythm surface-pairs, buttons solid, mark: the client's logo
+     (dealt initial, replaced by the logo the app already has), ground sage, radius sharp (fintech);
+     palette: the client's own colours through start.mjs brand (white ground, ink #1d2422, the app's teal
+     #0f766e), type instrument (Instrument Sans + DM Mono)
+     effect: silk-folds in the hero frame; card grounds: fluted-glass (one card group, still)
+     moments: counter-rolls on the figures in #pricing -->
+
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Vai al contenuto</a>
+    <a class="nav__logo" href="#top"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#0f766e"/><rect x="96" y="160" width="320" height="208" rx="32" fill="#fff"/><circle cx="352" cy="264" r="24" fill="#0f766e"/></svg>Wallet Tax</a>
+    <nav class="nav__links" aria-label="Principale">
+      <div class="nav__item"><a class="nav__link" href="#app">App</a></div>
+      <div class="nav__item"><a class="nav__link" href="#funzioni">Funzioni</a></div>
+      <div class="nav__item"><a class="nav__link" href="#pricing">Prezzi</a></div>
+      <div class="nav__item"><a class="nav__link" href="#fondo">Fondo</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Domande</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="mailto:lista@wallettax.example?subject=Lista%20d%27attesa%20Wallet%20Tax">Entra in lista d’attesa</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Premium gratis per 30 giorni, senza carta</p>
+        <h1 id="hero-h">Tasse e INPS dei forfettari in una quota al mese</h1>
+        <p class="hero__lead">Wallet Tax somma saldo, acconti e contributi fino a giugno dell’anno prossimo e li divide in quote mensili. Sai sempre quanto mettere da parte.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="mailto:lista@wallettax.example?subject=Lista%20d%27attesa%20Wallet%20Tax">Entra in lista d’attesa<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#pricing">Vedi i prezzi</a></div>
+      </div>
+      <div class="hero__media frame span-6 start-7" data-fx="silk-folds" data-fx-seed="11" data-fx-palette='{"bg":"#cdd6c6","surface":"#dce3d6","ink":"#262d24","accent":"#6c8e63"}' role="img" aria-label="La panoramica di Wallet Tax: la quota di dicembre, quanto è già accantonato per giugno e le prossime scadenze">
+        <div class="stage stage--fade-b">
+          <div class="at-rise to-edge" style="--ax: max(24px, 50% - 220px); --ay: 56px; --ay-sm: 24px">
+            <div class="ui wt" aria-hidden="true">
+              <div class="wt__bar"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0f766e"/><rect x="96" y="160" width="320" height="208" rx="32" fill="#fff"/><circle cx="352" cy="264" r="24" fill="#0f766e"/></svg>Panoramica<span class="ui-meta">Dicembre 2026</span></div>
+              <div class="wt__body">
+                <div class="wt__quota">
+                  <span class="wt__label">Da mettere da parte questo mese</span>
+                  <span class="wt__big">1.098 €</span>
+                </div>
+                <div class="wt__quota">
+                  <div class="wt__split"><span>Accantonato per il 30 giugno</span><span>4.120 di 8.784 €</span></div>
+                  <div class="wt__track" style="--k: 47%"><i></i></div>
+                </div>
+                <ul class="wt__list">
+                  <li><span class="wt__date">30 giu</span><span class="wt__what"><b>Saldo 2026 e 1° acconto</b><span>Imposta sostitutiva e Gestione Separata</span></span><span class="wt__amt">8.784 €</span></li>
+                  <li><span class="wt__date">31 gen</span><span class="wt__what"><b>Cartella 2024, rata 2 di 6</b><span>Evento straordinario</span></span><span class="wt__amt">207 €</span></li>
+                  <li><span class="wt__date">30 nov</span><span class="wt__what"><b>2° acconto 2027</b><span>Imposta sostitutiva e Gestione Separata</span></span><span class="wt__amt">5.186 €</span></li>
+                  <li><span class="wt__date">30 giu</span><span class="wt__what"><b>Saldo 2027</b><span>Stima sui ricavi in corso</span></span><span class="wt__amt">2.940 €</span></li>
+                  <li><span class="wt__date">Fondo</span><span class="wt__what"><b>Fondo dei 5 anni</b><span>23 di 60 mesi, 194 € al mese</span></span><span class="wt__amt">4.462 €</span></li>
+                  <li><span class="wt__date">Soglia</span><span class="wt__what"><b>Ricavi stimati 2026</b><span>Lontani dalla soglia di 85.000 €</span></span><span class="wt__amt">42.000 €</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="app" aria-labelledby="app-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="span-5" id="app-h">Ogni scadenza con il suo F24</h2>
+        <div class="span-6 start-7 stack-4">
+          <p>Lo scadenzario elenca saldo, acconti e contributi fino a giugno dell’anno prossimo. Apri una scadenza e trovi codici tributo, causali INPS e importi da copiare nell’home banking.</p>
+          <a class="link" href="#funzioni">Vedi le altre funzioni</a>
+        </div>
+      </div>
+      <div class="ui app fill" role="img" aria-label="Lo scadenzario di Wallet Tax accanto al prospetto F24 del 30 giugno 2027" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="Da accantonare" data-work="In calcolo" data-done="Coperto">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">Wallet Tax <i>/</i> <b>Scadenze</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Cerca</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>Panoramica</span>
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Scadenze<em>9</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Eventi<em>1</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg>Fondo</span>
+                <span class="ui-win__label">Anni</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>2026</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>2027</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Tributo</span><span>Voce</span><span>Stato</span><span>Entro</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">IS</span><span class="ui-win__who">Imposta sostitutiva</span><span class="ui-win__sub">Saldo 2026 · 1792</span><span class="ui-win__st is-you" data-st>Da accantonare</span><span class="ui-win__age">30 giu</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">IS</span><span class="ui-win__who">Imposta sostitutiva</span><span class="ui-win__sub">1° acconto 2027 · 1790</span><span class="ui-win__st is-you" data-st>Da accantonare</span><span class="ui-win__age">30 giu</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">GS</span><span class="ui-win__who">Gestione Separata</span><span class="ui-win__sub">Saldo 2026 · PXX</span><span class="ui-win__st is-you" data-st>Da accantonare</span><span class="ui-win__age">30 giu</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">GS</span><span class="ui-win__who">Gestione Separata</span><span class="ui-win__sub">1° acconto 2027 · PXX</span><span class="ui-win__st is-you" data-st>Da accantonare</span><span class="ui-win__age">30 giu</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">CA</span><span class="ui-win__who">Cartella 2024</span><span class="ui-win__sub">Rata 2 di 6</span><span class="ui-win__st is-done" data-st>Coperto</span><span class="ui-win__age">31 gen</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">IS</span><span class="ui-win__who">Imposta sostitutiva</span><span class="ui-win__sub">2° acconto 2027 · 1791</span><span class="ui-win__st is-you" data-st>Da accantonare</span><span class="ui-win__age">30 nov</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">GS</span><span class="ui-win__who">Gestione Separata</span><span class="ui-win__sub">2° acconto 2027 · PXX</span><span class="ui-win__st is-you" data-st>Da accantonare</span><span class="ui-win__age">30 nov</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">IS</span><span class="ui-win__who">Imposta sostitutiva</span><span class="ui-win__sub">2° acconto 2026 · 1791</span><span class="ui-win__st is-done" data-st>Versato</span><span class="ui-win__age">1 dic</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">GS</span><span class="ui-win__who">Gestione Separata</span><span class="ui-win__sub">2° acconto 2026 · PXX</span><span class="ui-win__st is-done" data-st>Versato</span><span class="ui-win__age">1 dic</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open">
+          <div class="ui ui-panel f24" aria-hidden="true">
+            <div class="f24__head"><span class="ui-title">Prospetto F24 · 30 giugno 2027</span><span class="ui-btn ui-btn--sm">Copia importi</span></div>
+            <div class="f24__who">
+              <div><span>Codice fiscale</span><b>RSSMRA85T10H501Z</b></div>
+              <div><span>Matricola INPS</span><b>RSSMRA85T10H501Z</b></div>
+            </div>
+            <div class="f24__sec">
+              <span class="ui-meta">Sezione Erario</span>
+              <div class="f24__row f24__row--h"><span>Codice</span><span>Anno</span><span>Voce</span><span class="r">Importo</span></div>
+              <div class="f24__row is-on"><code>1792</code><code>2026</code><span>Saldo imposta sostitutiva</span><span class="r">1.384,00</span></div>
+              <div class="f24__row"><code>1790</code><code>2027</code><span>1° acconto imposta sostitutiva</span><span class="r">1.770,00</span></div>
+            </div>
+            <div class="f24__sec">
+              <span class="ui-meta">Sezione INPS</span>
+              <div class="f24__row f24__row--h"><span>Causale</span><span>Periodo</span><span>Voce</span><span class="r">Importo</span></div>
+              <div class="f24__row"><code>PXX</code><code>2026</code><span>Saldo Gestione Separata</span><span class="r">2.214,00</span></div>
+              <div class="f24__row"><code>PXX</code><code>2027</code><span>1° acconto Gestione Separata</span><span class="r">3.416,00</span></div>
+            </div>
+            <div class="f24__tot"><span>Totale da versare</span><span>8.784,00 €</span></div>
+            <div class="f24__sec">
+              <span class="ui-meta">Accantonato</span>
+              <div class="f24__row"><span>Dic</span><span>2026</span><span>Quota del mese</span><span class="r">1.098,00</span></div>
+              <div class="f24__row"><span>Nov</span><span>2026</span><span>Quota del mese</span><span class="r">1.098,00</span></div>
+              <div class="f24__row"><span>Ott</span><span>2026</span><span>Quota del mese</span><span class="r">962,00</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="funzioni" aria-labelledby="funzioni-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="funzioni-h">Il piano si aggiorna da solo. <span class="muted">Tu registri incassi e versamenti.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6 m-nolift">
+            <h3>Calcola la quota del mese</h3>
+            <p>Parte dalla dichiarazione dell’anno scorso, quadro LM o totale ricavi, e dal coefficiente di ogni codice ATECO.</p>
+            <div class="panel" data-fx="fluted-glass" data-fx-seed="21" data-fx-params='{"speed":0}' data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}'>
+              <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:56px;--ay-sm:56px" data-ui-loop>
+                <div class="ui ui-panel ui-stat" data-ui="stat" data-from="962" data-to="1098" data-suffix=" €" data-ui-opts='{"fill":true}'>
+                  <div class="ui-stat__head">
+                    <div class="ui-stat__top">
+                      <span class="ui-stat__label">Quota di dicembre</span>
+                      <span class="ui-stat__range">Fino al 30 giugno<svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg></span>
+                    </div>
+                    <div class="ui-stat__line">
+                      <span class="ui-stat__num" data-stat-num>1098 €</span>
+                      <span class="ui-chip ui-chip--plain ui-stat__delta"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 9.5v-7M3 5.5l3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>136 €</span>
+                      <span class="ui-stat__sub">dopo la nuova stima dei ricavi</span>
+                    </div>
+                  </div>
+                  <div class="ui-stat__chart">
+                    <svg class="ui-stat__svg" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+                      <path class="ui-stat__grid" d="M0 30.5H400M0 60.5H400M0 90.5H400"/>
+                      <path class="ui-stat__cover" fill-rule="evenodd" d=""/>
+                      <g class="ui-stat__bars"><rect rx="3" x="0.00" y="40" width="21.14" height="80"/><rect rx="3" x="29.14" y="40" width="21.14" height="80"/><rect rx="3" x="58.29" y="40" width="21.14" height="80"/><rect rx="3" x="87.43" y="40" width="21.14" height="80"/><rect rx="3" x="116.57" y="30" width="21.14" height="90"/><rect rx="3" x="145.71" y="30" width="21.14" height="90"/><rect rx="3" x="174.86" y="30" width="21.14" height="90"/><rect rx="3" x="204.00" y="30" width="21.14" height="90"/><rect rx="3" x="233.14" y="30" width="21.14" height="90"/><rect rx="3" x="262.29" y="30" width="21.14" height="90"/><rect rx="3" x="291.43" y="18" width="21.14" height="102"/><rect rx="3" x="320.57" y="18" width="21.14" height="102"/><rect rx="3" x="349.71" y="18" width="21.14" height="102"/><rect rx="3" x="378.86" y="18" width="21.14" height="102"/></g>
+                    </svg>
+                    <div class="ui-stat__axis" aria-hidden="true"><span>Giu</span><span>Ott</span><span>Dic</span></div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6 m-nolift">
+            <h3>Avvisa prima di ogni scadenza</h3>
+            <p>Email e notifiche sul telefono a inizio mese e prima di saldo e acconti, con l’anticipo che scegli tu.</p>
+            <div class="panel" data-fx="fluted-glass" data-fx-seed="37" data-fx-params='{"speed":0}' data-fx-palette='{"bg":"#d9ccb7","surface":"#e9e0d2","ink":"#2a2622","accent":"#a8794a"}'>
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:max(32px, 50% - 190px);--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)">
+                <div class="ui ui-notify" data-ui="notify">
+                  <ul class="ui-notify__list" data-notify-list>
+                    <li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">Quota di dicembre<time>ora</time></span><span class="ui-note__body">1.098 € da mettere da parte</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Apri</span></li>
+                    <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Cartella 2024, rata 2<time>3 g</time></span><span class="ui-note__body">207 € entro il 31 gennaio</span></span></li>
+                    <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">2° acconto 2026 versato<time>1 dic</time></span><span class="ui-note__body">Il piano di dicembre è aggiornato</span></span></li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6 m-nolift">
+          <h3>Ricalcola dopo un imprevisto</h3>
+          <p>Una multa o una cartella, anche a rate: alleghi il documento, cifrato, e la quota del mese cambia subito.</p>
+          <div class="panel" data-fx="fluted-glass" data-fx-seed="53" data-fx-params='{"speed":0}' data-fx-palette='{"bg":"#cdd6c6","surface":"#dce3d6","ink":"#262d24","accent":"#6c8e63"}'>
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:340px;--ax:max(24px, 50% - 170px);--ay:40px;--ay-sm:24px">
+              <div class="ui ui-panel ui-checks" data-ui="checklist">
+                <div class="ui-checks__head">
+                  <div class="ui-title">Nuovo evento: cartella 2024</div>
+                  <span class="ui-spacer"></span>
+                  <div class="ui-meta" data-checks-count>2 di 5</div>
+                </div>
+                <div class="ui-checks__bar"><i data-checks-bar style="--k:0.4"></i></div>
+                <ul class="ui-checks__list">
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Documento allegato, PDF</span></li>
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Importo 1.242 €</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Sei rate da 207 €</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Piano ricalcolato</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Quota di gennaio aggiornata</span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6 m-nolift">
+          <h3>Prepara i file per il commercialista</h3>
+          <p>Il riepilogo dell’anno in PDF da stampare e in CSV per Excel, con i prospetti F24 di ogni scadenza.</p>
+          <div class="panel" data-fx="fluted-glass" data-fx-seed="68" data-fx-params='{"speed":0}' data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}'>
+            <div class="stage stage--fade-br"><div class="at-corner wide" style="--w: 680px; --ax: 32px; --ay: 40px">
+              <div class="ui ui-files" data-ui="files" data-reading="Preparo {n} di {total}">
+                <div class="ui-files__status"><span class="ui-dot"></span><span data-files-status>6 file pronti</span></div>
+                <ul class="ui-files__grid">
+                  <li class="ui-file is-done"><span class="ui-file__icon"><svg class="ui-file__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.25 2.75h8L18.75 7.25v14H6.25z"/><path d="M14 2.75v4.75h4.75M9 12.5h6.5M9 15.5h6.5M9 18.5h4"/></svg></span><span class="ui-file__name">Riepilogo 2026.pdf</span><span class="ui-file__kind">PDF</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="xlsx" src="assets/icons/xlsx.svg" alt=""></span><span class="ui-file__name">Riepilogo 2026.csv</span><span class="ui-file__kind">Excel</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><svg class="ui-file__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.25 2.75h8L18.75 7.25v14H6.25z"/><path d="M14 2.75v4.75h4.75M9 12.5h6.5M9 15.5h6.5M9 18.5h4"/></svg></span><span class="ui-file__name">F24 30 giugno.pdf</span><span class="ui-file__kind">PDF</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><svg class="ui-file__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.25 2.75h8L18.75 7.25v14H6.25z"/><path d="M14 2.75v4.75h4.75M9 12.5h6.5M9 15.5h6.5M9 18.5h4"/></svg></span><span class="ui-file__name">F24 30 novembre.pdf</span><span class="ui-file__kind">PDF</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><svg class="ui-file__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.25 2.75h8L18.75 7.25v14H6.25z"/><path d="M14 2.75v4.75h4.75M9 12.5h6.5M9 15.5h6.5M9 18.5h4"/></svg></span><span class="ui-file__name">Cartella 2024.pdf</span><span class="ui-file__kind">PDF</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><svg class="ui-file__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.25 2.75h8L18.75 7.25v14H6.25z"/><path d="M14 2.75v4.75h4.75M9 12.5h6.5M9 15.5h6.5M9 18.5h4"/></svg></span><span class="ui-file__name">Dichiarazione LM.pdf</span><span class="ui-file__kind">PDF</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="pricing" style="--hm: 2" aria-labelledby="pricing-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <h2 id="pricing-h">Prezzi</h2>
+          <p>Ti registri e hai 30 giorni di Premium gratis, senza carta. Poi scegli un piano e lo disdici quando vuoi.</p>
+          <p>Ogni piano include scadenzario, prospetto F24, promemoria, eventi straordinari, export per il commercialista e fondo dei 5 anni.</p>
+          <a class="link" href="#faq">Leggi le domande sui prezzi</a>
+        </div>
+        <article class="card card--plan span-4 start-5">
+          <h3>Base</h3>
+          <p>Per chi vuole la quota del mese e le scadenze.</p>
+          <p class="t-stat">4,99 € <span class="t-small muted">al mese</span></p>
+          <p class="muted">Oppure 49 € all’anno</p>
+          <a class="btn btn--secondary" href="mailto:lista@wallettax.example?subject=Piano%20Base">Scegli il piano Base</a>
+        </article>
+        <article class="card card--plan is-featured span-4 start-9">
+          <h3>Premium</h3>
+          <p>Il piano della prova gratuita.</p>
+          <p class="t-stat">9,99 € <span class="t-small muted">al mese</span></p>
+          <p class="muted">Oppure 99 € all’anno</p>
+          <a class="btn btn--secondary" href="mailto:lista@wallettax.example?subject=Piano%20Premium">Scegli il piano Premium</a>
+        </article>
+      </div>
+      <div class="grid plan-figs" data-moment="counter-rolls">
+        <div class="plan-fig span-4"><p class="t-stat">5</p><p class="muted">codici ATECO per profilo, ognuno con il suo coefficiente</p></div>
+        <div class="plan-fig span-4"><p class="t-stat">60 mesi</p><p class="muted">per costruire il fondo dei 5 anni con una quota fissa</p></div>
+        <div class="plan-fig span-4"><p class="t-stat">85.000 €</p><p class="muted">la soglia dei ricavi su cui l’app ti avvisa in anticipo</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="fondo" aria-labelledby="fondo-h">
+    <div class="wrap grid">
+      <div class="span-5 stack-6">
+        <h2 id="fondo-h">Un fondo per i prossimi 5 anni</h2>
+        <p class="t-lead">Scegli obiettivo e quota mensile: Wallet Tax suggerisce un anno di tasse in 60 mesi e segna versamenti e prelievi.</p>
+        <p class="muted">È un salvadanaio virtuale: i soldi restano sul tuo conto.</p>
+        <a class="link" href="#faq">Leggi come sono trattati i dati</a>
+      </div>
+      <div class="frame frame--split span-6 start-7" data-visual role="img" aria-label="Il fondo dei 5 anni con l’obiettivo e la quota mensile">
+        <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:288px;--ax:max(24px, 50% - 144px);--ay:56px;--ay-sm:40px" data-ui-loop>
+          <div class="ui ui-panel ui-slider" data-ui="slider" data-ui-opts='{"stops":[0.42,0.55,0.38]}'>
+            <div class="ui-slider__head">
+              <span class="ui-slider__ico" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v6M5.5 8h5"/></svg></span>
+              <span class="ui-slider__name"><span class="ui-title">Fondo dei 5 anni</span><span class="ui-meta">23 di 60 mesi</span></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-slider__reset">Suggerito</span>
+            </div>
+            <div class="ui-slider__row">
+              <div class="ui-slider__top"><span>Quota mensile</span><output data-slider-val>194 €</output></div>
+              <div class="ui-slider__track" data-slider-track style="--v:0.42"><i class="ui-slider__fill"></i><i class="ui-slider__thumb"></i></div>
+            </div>
+            <div class="ui-slider__row">
+              <div class="ui-slider__top"><span>Obiettivo</span><output>11.640 €</output></div>
+              <div class="ui-slider__track" style="--v:0.6"><i class="ui-slider__fill"></i><i class="ui-slider__thumb"></i></div>
+            </div>
+            <div class="ui-slider__seg" role="group" aria-label="Movimento">
+              <span class="is-on">Versamento</span><span>Prelievo</span>
+            </div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2m" id="faq" aria-labelledby="faq-h">
+    <div class="wrap grid">
+      <div class="span-5 stack-4">
+        <h2 id="faq-h">Domande</h2>
+        <p>Wallet Tax ti dà stime per organizzarti. La dichiarazione resta al commercialista.</p>
+        <a class="link" href="mailto:supporto@wallettax.example">Scrivi al supporto</a>
+        <div class="frame frame--lit" role="img" aria-label="Il modulo di contatto della pagina Aiuto di Wallet Tax">
+          <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:360px;--ax:max(24px, 50% - 180px);--ay:32px;--ay-sm:24px">
+            <div class="ui help" aria-hidden="true">
+              <span class="ui-title">Aiuto · Scrivici</span>
+              <span class="help__lbl">Di cosa si tratta?</span>
+              <ul class="help__opts">
+                <li>Una domanda sull’app</li>
+                <li class="is-on">Un importo che non mi torna</li>
+                <li>Qualcosa non funziona</li>
+                <li>Abbonamento e pagamenti</li>
+              </ul>
+            </div>
+          </div></div>
+        </div>
+      </div>
+      <div class="faq span-6 start-7">
+        <div class="faq__item"><h3>L’app paga le tasse al posto mio?</h3><p>No. Wallet Tax non custodisce denaro e non fa pagamenti: paghi con l’F24 dall’home banking, copiando codici e importi dal prospetto.</p></div>
+        <div class="faq__item"><h3>Quanto sono affidabili i calcoli?</h3><p>Sono stime sulle regole del forfettario e sui tuoi dati. Prima di pagare confrontale con gli importi del commercialista.</p></div>
+        <div class="faq__item"><h3>I miei dati sono al sicuro?</h3><p>I documenti sono cifrati. Puoi scaricare tutti i dati o cancellare l’account dal profilo quando vuoi.</p></div>
+        <div class="faq__item"><h3>Come funziona l’abbonamento?</h3><p>Dopo i 30 giorni di prova scegli Base o Premium, al mese o all’anno, e disdici dalla pagina Piano.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing g2m" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Ti scriviamo quando apre Wallet Tax</h2><p class="t-lead">All’apertura hai 30 giorni di Premium gratis, senza carta.</p></div>
+        <a class="btn btn--primary" href="mailto:lista@wallettax.example?subject=Lista%20d%27attesa%20Wallet%20Tax">Entra in lista d’attesa<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">Wallet Tax</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#0f766e"/><rect x="96" y="160" width="320" height="208" rx="32" fill="#fff"/><circle cx="352" cy="264" r="24" fill="#0f766e"/></svg>Wallet Tax</a>
+          <p class="footer__lede">L’app degli accantonamenti per forfettari</p>
+        </div>
+        <div class="span-2 footer__col"><h3>App</h3><ul><li><a href="#app">Scadenze e F24</a></li><li><a href="#funzioni">Funzioni</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Prezzi</h3><ul><li><a href="#pricing">Piani</a></li><li><a href="#fondo">Fondo</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Domande</h3><ul><li><a href="#faq">Risposte</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Contatti</h3><ul><li><a href="mailto:supporto@wallettax.example">Supporto</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Wallet Tax · Stime per il regime forfettario, da verificare con il commercialista</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Azioni rapide">
+  <a class="btn btn--primary" href="mailto:lista@wallettax.example?subject=Lista%20d%27attesa%20Wallet%20Tax">Entra in lista d’attesa</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>
