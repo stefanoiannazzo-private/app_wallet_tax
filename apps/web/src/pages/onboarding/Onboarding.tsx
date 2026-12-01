@@ -14,6 +14,7 @@ import {
   type PreviousYearDraft,
 } from '../../components/PreviousYearForm';
 import { Alert, Button } from '../../components/ui';
+import { VisuraImport } from '../../components/VisuraImport';
 import { useSaveClosedYear, useSaveProfile, useSaveTaxReturn } from '../../lib/queries';
 
 const TITLES = ['La tua attività', 'Contributi previdenziali', "L'anno appena chiuso"];
@@ -93,7 +94,12 @@ export function OnboardingPage() {
         </p>
         <h1>{TITLES[step]}</h1>
         {error ? <Alert kind="error">{error}</Alert> : null}
-        {step === 0 ? <ActivitiesStep draft={draft} setDraft={setDraft} /> : null}
+        {step === 0 ? (
+          <>
+            <VisuraImport draft={draft} setDraft={setDraft} />
+            <ActivitiesStep draft={draft} setDraft={setDraft} />
+          </>
+        ) : null}
         {step === 1 ? <SchemeStep draft={draft} setDraft={setDraft} /> : null}
         {step === 2 ? <PreviousYearForm year={year} draft={prev} setDraft={setPrev} /> : null}
         <div className="row end" style={{ marginTop: '1.5rem' }}>
