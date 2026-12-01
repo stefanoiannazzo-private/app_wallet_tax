@@ -7,7 +7,7 @@ import {
   tokenSchema,
   type Me,
 } from '@wallet/shared';
-import { and, eq, gt, isNull, ne, sql } from 'drizzle-orm';
+import { and, eq, gt, isNotNull, isNull, ne, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import type { Db } from '../db/client.js';
 import { authTokens, fiscalProfiles, sessions, users } from '../db/schema.js';
@@ -101,6 +101,21 @@ export default async function authRoutes(app: FastifyInstance, opts: Options) {
 
   const strict = { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } };
 
+  /** Email verificata e uguale a SUPERADMIN_EMAIL: l'utente diventa superadmin. */
+  async function promoteSuperadmin(userId: string) {
+    if (!opts.superadminEmail) return;
+    await db
+      .update(users)
+      .set({ role: 'superadmin', updatedAt: new Date() })
+      .where(
+        and(
+          eq(users.id, userId),
+          sql`lower(${users.email}) = ${opts.superadminEmail.toLowerCase()}`,
+          isNotNull(users.emailVerifiedAt),
+        ),
+      );
+  }
+
   app.post('/register', strict, async (req, reply) => {
     const input = parse(registerSchema, req.body);
     const [exists] = await db
@@ -108,13 +123,11 @@ export default async function authRoutes(app: FastifyInstance, opts: Options) {
       .from(users)
       .where(sql`lower(${users.email}) = ${input.email}`);
     if (exists) throw conflict('email_taken', 'Esiste già un account con questa email');
-    const role =
-      opts.superadminEmail && input.email === opts.superadminEmail.toLowerCase()
-        ? 'superadmin'
-        : 'user';
+    // Il ruolo superadmin arriva solo dopo la verifica dell'email (vedi promoteSuperadmin):
+    // altrimenti chiunque registri per primo quell'indirizzo diventerebbe amministratore.
     const [user] = await db
       .insert(users)
-      .values({ email: input.email, passwordHash: await hashPassword(input.password), role })
+      .values({ email: input.email, passwordHash: await hashPassword(input.password) })
       .returning({ id: users.id });
     await startTrial(db, user!.id, opts.now());
     await sendVerification(user!.id, input.email);
@@ -151,6 +164,7 @@ export default async function authRoutes(app: FastifyInstance, opts: Options) {
       .update(users)
       .set({ emailVerifiedAt: new Date(), updatedAt: new Date() })
       .where(and(eq(users.id, userId), isNull(users.emailVerifiedAt)));
+    await promoteSuperadmin(userId);
     return { ok: true };
   });
 
@@ -190,6 +204,7 @@ export default async function authRoutes(app: FastifyInstance, opts: Options) {
         updatedAt: new Date(),
       })
       .where(eq(users.id, userId));
+    await promoteSuperadmin(userId);
     // Chiude tutte le sessioni aperte: se la password era compromessa, l'intruso esce.
     await db.delete(sessions).where(eq(sessions.userId, userId));
     await app.startSession(reply, userId, req.headers['user-agent']);

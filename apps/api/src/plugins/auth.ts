@@ -72,7 +72,7 @@ async function authPlugin(app: FastifyInstance, opts: Options) {
 
   app.decorate('requireAdmin', (req: FastifyRequest) => {
     if (!req.user) throw unauthorized();
-    if (req.user.role !== 'superadmin') throw forbidden();
+    if (req.user.role !== 'superadmin' || !req.user.emailVerified) throw forbidden();
     return req.user;
   });
 

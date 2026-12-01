@@ -1,4 +1,33 @@
 import { expect, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+
+const OUTBOX = fileURLToPath(new URL('../test-results-outbox.jsonl', import.meta.url));
+
+/** Ultima email ricevuta da un indirizzo (dal file scritto dall'API). */
+export async function lastEmail(to: string): Promise<{ subject: string; text: string }> {
+  let found: { to: string; subject: string; text: string } | undefined;
+  await expect
+    .poll(async () => {
+      const lines = (await readFile(OUTBOX, 'utf8').catch(() => '')).trim().split('\n');
+      found = lines
+        .filter(Boolean)
+        .map((l) => JSON.parse(l))
+        .reverse()
+        .find((e) => e.to === to);
+      return !!found;
+    })
+    .toBe(true);
+  return found!;
+}
+
+/** Conferma l'email seguendo il link ricevuto. */
+export async function verifyEmail(page: Page, email: string) {
+  const mail = await lastEmail(email);
+  const token = mail.text.match(/token=([A-Za-z0-9_-]+)/)?.[1];
+  expect(token).toBeTruthy();
+  await api(page, 'POST', '/auth/verify-email', { token });
+}
 
 export const PASSWORD = 'password-sicura-123';
 

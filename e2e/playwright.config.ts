@@ -1,4 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
+import { rmSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+/** Le email dell'API finiscono qui, per leggere i link di verifica. */
+export const OUTBOX = fileURLToPath(new URL('./test-results-outbox.jsonl', import.meta.url));
+rmSync(OUTBOX, { force: true });
 
 const API_PORT = 3100;
 const WEB_PORT = 4173;
@@ -40,6 +46,7 @@ export default defineConfig({
         SUPERADMIN_EMAIL: 'admin@e2e.test',
         REMINDERS_ENABLED: 'false',
         RATE_LIMIT_ENABLED: 'false',
+        MAIL_OUTBOX: OUTBOX,
       },
     },
     {

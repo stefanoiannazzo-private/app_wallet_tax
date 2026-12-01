@@ -21,5 +21,6 @@ FROM nginx:1.27-alpine
 # API_UPSTREAM: indirizzo interno dell'API, es. http://api:8080
 ENV API_UPSTREAM=http://api:8080 NGINX_ENVSUBST_FILTER=API_UPSTREAM
 COPY apps/web/nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY apps/web/nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /repo/apps/web/dist /usr/share/nginx/html
 EXPOSE 8080

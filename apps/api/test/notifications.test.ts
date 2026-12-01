@@ -56,7 +56,10 @@ describe('promemoria', () => {
   });
 
   it('registra i dispositivi per le notifiche push', async () => {
-    for (const endpoint of ['https://push.example/ok', 'https://push.example/gone']) {
+    for (const endpoint of [
+      'https://fcm.googleapis.com/fcm/send/ok',
+      'https://fcm.googleapis.com/fcm/send/gone',
+    ]) {
       const res = await c.post('/api/notifications/push', {
         endpoint,
         keys: { p256dh: 'p', auth: 'a' },
@@ -106,5 +109,27 @@ describe('promemoria', () => {
     });
     clock.now = new Date('2027-01-02T09:00:00Z');
     expect(await run()).toEqual({ users: 0, emails: 0, pushes: 0 });
+  });
+});
+
+describe('sicurezza delle iscrizioni push', () => {
+  it('accetta solo i servizi push dei browser', async () => {
+    for (const endpoint of [
+      'http://169.254.169.254/latest/meta-data',
+      'https://localhost/push',
+      'https://fcm.googleapis.com.evil.it/x',
+      'https://fcm.googleapis.com:8443/x',
+    ]) {
+      const res = await c.post('/api/notifications/push', {
+        endpoint,
+        keys: { p256dh: 'p', auth: 'a' },
+      });
+      expect(res.statusCode, endpoint).toBe(400);
+    }
+    const apple = await c.post('/api/notifications/push', {
+      endpoint: 'https://web.push.apple.com/abc',
+      keys: { p256dh: 'p', auth: 'a' },
+    });
+    expect(apple.statusCode).toBe(200);
   });
 });

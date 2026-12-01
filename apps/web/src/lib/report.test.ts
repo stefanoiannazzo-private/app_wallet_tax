@@ -35,3 +35,13 @@ describe('riepilogo per il commercialista', () => {
     expect(reportCsv(rep, profileFixture)).toContain('"Multa; via ""Roma"""');
   });
 });
+
+describe('CSV sicuro', () => {
+  it('neutralizza le formule nei testi inseriti dall utente', () => {
+    const o = overviewFixture();
+    const rep = { ...buildYearReport(o, 2026)!, activities: [] };
+    rep.payments = [{ ...rep.payments[0]!, label: '=HYPERLINK("http://x")', components: [] }];
+    const csv = reportCsv(rep, profileFixture);
+    expect(csv).toContain(`"'=HYPERLINK(""http://x"")"`);
+  });
+});

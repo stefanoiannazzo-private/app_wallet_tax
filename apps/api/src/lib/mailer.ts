@@ -1,3 +1,4 @@
+import { appendFile } from 'node:fs/promises';
 import { createTransport, type Transporter } from 'nodemailer';
 
 export interface Email {
@@ -53,6 +54,20 @@ export class SmtpMailer implements Mailer {
   }
 }
 
-export function createMailer(config: { SMTP_URL?: string | undefined; MAIL_FROM: string }): Mailer {
-  return config.SMTP_URL ? new SmtpMailer(config.SMTP_URL, config.MAIL_FROM) : new ConsoleMailer();
+/** Test end-to-end: scrive le email su file (una per riga, in JSON) per leggere i link. */
+export class FileMailer implements Mailer {
+  constructor(private path: string) {}
+  async send(email: Email) {
+    await appendFile(this.path, `${JSON.stringify(email)}\n`);
+  }
+}
+
+export function createMailer(config: {
+  SMTP_URL?: string | undefined;
+  MAIL_FROM: string;
+  MAIL_OUTBOX?: string | undefined;
+}): Mailer {
+  if (config.SMTP_URL) return new SmtpMailer(config.SMTP_URL, config.MAIL_FROM);
+  if (config.MAIL_OUTBOX) return new FileMailer(config.MAIL_OUTBOX);
+  return new ConsoleMailer();
 }

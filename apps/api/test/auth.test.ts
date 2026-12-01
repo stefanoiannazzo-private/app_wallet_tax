@@ -134,13 +134,19 @@ describe('autenticazione', () => {
     expect((await c.get('/api/auth/me')).statusCode).toBe(200);
   });
 
-  it("assegna il ruolo superadmin all'email configurata", async () => {
+  it("assegna il ruolo superadmin all'email configurata solo dopo la verifica", async () => {
     const c = new TestClient(ctx.app);
     const res = await c.post('/api/auth/register', {
-      email: 'admin@example.it',
+      email: 'Admin@Example.it',
       password,
       acceptTerms: true,
     });
-    expect(res.json().role).toBe('superadmin');
+    expect(res.json().role).toBe('user');
+    expect((await c.get('/api/admin/plans')).statusCode).toBe(403);
+    await c.post('/api/auth/verify-email', {
+      token: tokenFrom(ctx.mailer.last('admin@example.it')?.text),
+    });
+    expect((await c.get('/api/auth/me')).json().role).toBe('superadmin');
+    expect((await c.get('/api/admin/plans')).statusCode).toBe(200);
   });
 });

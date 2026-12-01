@@ -77,7 +77,9 @@ const eur = (cents: number) => (cents / 100).toFixed(2).replace('.', ',');
 const pct = (bp: number) => (bp / 100).toFixed(2).replace('.', ',');
 
 function cell(v: string | number): string {
-  const s = String(v);
+  let s = String(v);
+  // Formula injection: in Excel un testo che inizia con = + - @ verrebbe eseguito come formula.
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
