@@ -70,6 +70,13 @@ export default async function accountRoutes(
         documents: (await db.select().from(s.documents).where(eq(s.documents.userId, uid))).map(
           (d) => ({ ...d, storageKey: undefined }),
         ),
+        notificationSettings:
+          (
+            await db
+              .select()
+              .from(s.notificationSettings)
+              .where(eq(s.notificationSettings.userId, uid))
+          )[0] ?? null,
         subscription:
           (await db.select().from(s.subscriptions).where(eq(s.subscriptions.userId, uid)))[0] ??
           null,

@@ -22,7 +22,10 @@ export async function createTestDb() {
 export async function createTestApp(
   env: Record<string, string> = {},
   clock?: { now: Date },
-  extra: { stripe?: import('stripe').default | null } = {},
+  extra: {
+    stripe?: import('stripe').default | null;
+    push?: import('../src/lib/push.js').PushSender;
+  } = {},
 ) {
   const { db, close } = await createTestDb();
   await seedReferenceData(db);

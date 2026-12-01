@@ -412,3 +412,53 @@ export const subscriptions = pgTable('subscriptions', {
   cancelAtPeriodEnd: boolean('cancel_at_period_end').notNull().default(false),
   updatedAt: updatedAt(),
 });
+
+// ---------------------------------------------------------- Notifiche (F1-13)
+
+/** Preferenze dei promemoria. Senza riga valgono i valori predefiniti. */
+export const notificationSettings = pgTable('notification_settings', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  /** Promemoria delle scadenze. */
+  deadlines: boolean('deadlines').notNull().default(true),
+  /** Quanti giorni prima della scadenza. */
+  daysBefore: smallint('days_before').notNull().default(7),
+  /** Promemoria della quota mensile, il primo giorno del mese. */
+  monthly: boolean('monthly').notNull().default(true),
+  email: boolean('email').notNull().default(true),
+  push: boolean('push').notNull().default(true),
+  updatedAt: updatedAt(),
+});
+
+/** Iscrizioni Web Push di ogni dispositivo. */
+export const pushSubscriptions = pgTable(
+  'push_subscriptions',
+  {
+    id: id(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    endpoint: text('endpoint').notNull(),
+    p256dh: text('p256dh').notNull(),
+    auth: text('auth').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('push_subscriptions_endpoint_unique').on(t.endpoint)],
+);
+
+/**
+ * Promemoria già inviati: la chiave primaria impedisce i doppioni anche con più istanze dell'API.
+ * key: "scadenza:<chiave scadenza>" o "mese:AAAA-MM".
+ */
+export const notificationsSent = pgTable(
+  'notifications_sent',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    key: text('key').notNull(),
+    sentAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.key] })],
+);

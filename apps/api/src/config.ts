@@ -25,6 +25,18 @@ const schema = z.object({
   /** Stripe: senza chiave i pagamenti sono disattivati e tutte le funzioni sbloccate. */
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  /** Email: senza SMTP_URL le email finiscono nel log (sviluppo). */
+  SMTP_URL: z.string().optional(),
+  MAIL_FROM: z.string().default('Wallet Tax <no-reply@localhost>'),
+  /** Web Push: chiavi VAPID generate con `pnpm --filter @wallet/api exec web-push generate-vapid-keys`. */
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUBJECT: z.string().default('mailto:supporto@example.it'),
+  /** Promemoria automatici ogni ora (F1-13). */
+  REMINDERS_ENABLED: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
   /** Commit del deploy, passato dalla pipeline. */
   APP_VERSION: z.string().default('dev'),
 });

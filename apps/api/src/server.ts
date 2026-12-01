@@ -1,7 +1,9 @@
 import { buildApp } from './app.js';
 import { loadConfig } from './config.js';
 import { createDb } from './db/client.js';
-import { ConsoleMailer } from './lib/mailer.js';
+import { createMailer } from './lib/mailer.js';
+import { createPushSender } from './lib/push.js';
+import { scheduleReminders } from './services/reminders.js';
 import { EncryptedDiskStorage } from './lib/storage.js';
 import { createStripe } from './lib/stripe.js';
 import { seedPlans } from './services/billing.js';
@@ -22,15 +24,21 @@ async function start() {
     config.STORAGE_SECRET ?? 'chiave-di-sviluppo-non-sicura',
   );
   const stripe = createStripe(config.STRIPE_SECRET_KEY);
-  const app = buildApp(config, { db: handle.db, mailer: new ConsoleMailer(), storage, stripe });
+  const mailer = createMailer(config);
+  const push = createPushSender(config);
+  const app = buildApp(config, { db: handle.db, mailer, storage, stripe, push });
   if (config.RUN_MIGRATIONS) {
     await handle.migrate();
     app.log.info('Migrazioni applicate');
   }
   await seedReferenceData(handle.db);
   await seedPlans(handle.db);
+  const stopReminders = config.REMINDERS_ENABLED
+    ? scheduleReminders({ db: handle.db, mailer, push, appUrl: config.APP_URL }, app.log)
+    : () => {};
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     process.on(signal, async () => {
+      stopReminders();
       await app.close();
       await handle.close();
       process.exit(0);

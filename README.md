@@ -35,6 +35,8 @@ La PWA è su http://localhost:5173, l'API su http://localhost:3000. Le email (ve
 - Scadenzario con registrazione dei versamenti; eventi straordinari con documento allegato e rate
 - Documenti cifrati, export dei dati e cancellazione dell'account (GDPR)
 - Piani Base/Premium con funzioni gestite dal superadmin, prova gratuita, Stripe (si attiva con `STRIPE_SECRET_KEY`)
+- Riepilogo annuale per il commercialista (PDF dalla stampa e CSV per Excel) e prospetto F24 per ogni scadenza
+- Promemoria di scadenze e quota mensile via email (`SMTP_URL`) e notifiche push (chiavi `VAPID_*`), controllati ogni ora
 
 **I parametri fiscali iniziali non sono validati**: vanno verificati con un commercialista e confermati dal pannello admin (F0-02).
 

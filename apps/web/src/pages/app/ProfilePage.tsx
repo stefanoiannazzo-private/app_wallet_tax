@@ -7,6 +7,7 @@ import { money, percent } from '../../lib/format';
 import { useProfile, useSaveProfile, useSaveTaxReturn, useTaxReturns } from '../../lib/queries';
 import type { TaxReturn } from '@wallet/shared';
 import { AccountSection } from './AccountSection';
+import { NotificationsSection } from './NotificationsSection';
 import { Link } from 'react-router';
 import { useMe } from '../../lib/auth';
 
@@ -94,6 +95,7 @@ export function ProfilePage() {
           </Link>
         ) : null}
       </section>
+      <NotificationsSection />
       <AccountSection />
     </div>
   );

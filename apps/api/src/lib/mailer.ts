@@ -1,3 +1,5 @@
+import { createTransport, type Transporter } from 'nodemailer';
+
 export interface Email {
   to: string;
   subject: string;
@@ -25,4 +27,30 @@ export class MemoryMailer implements Mailer {
   last(to?: string) {
     return [...this.sent].reverse().find((e) => !to || e.to === to);
   }
+}
+
+/**
+ * Produzione: SMTP (per esempio Scaleway Transactional Email).
+ * SMTP_URL nel formato smtps://utente:password@smtp.tem.scaleway.com:465
+ */
+export class SmtpMailer implements Mailer {
+  private transport: Transporter;
+  constructor(
+    url: string,
+    private from: string,
+  ) {
+    this.transport = createTransport(url);
+  }
+  async send(email: Email) {
+    await this.transport.sendMail({
+      from: this.from,
+      to: email.to,
+      subject: email.subject,
+      text: email.text,
+    });
+  }
+}
+
+export function createMailer(config: { SMTP_URL?: string | undefined; MAIL_FROM: string }): Mailer {
+  return config.SMTP_URL ? new SmtpMailer(config.SMTP_URL, config.MAIL_FROM) : new ConsoleMailer();
 }

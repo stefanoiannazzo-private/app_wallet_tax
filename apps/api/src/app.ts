@@ -7,6 +7,8 @@ import type { Config } from './config.js';
 import type { Db } from './db/client.js';
 import { HttpError } from './lib/errors.js';
 import type { Mailer } from './lib/mailer.js';
+import { DisabledPushSender, type PushSender } from './lib/push.js';
+import notificationRoutes from './routes/notifications.js';
 import type { FileStorage } from './lib/storage.js';
 import accountRoutes from './routes/account.js';
 import documentRoutes, { MAX_FILE_BYTES } from './routes/documents.js';
@@ -24,6 +26,7 @@ export interface Deps {
   mailer: Mailer;
   storage: FileStorage;
   stripe?: Stripe | null;
+  push?: PushSender;
   /** Orologio iniettabile per i test. */
   now?: () => Date;
 }
@@ -102,6 +105,10 @@ export function buildApp(config: Config, deps: Deps) {
       await api.register(fiscalRoutes, { db: deps.db, now });
       await api.register(documentRoutes, { db: deps.db, storage: deps.storage });
       await api.register(eventRoutes, { db: deps.db });
+      await api.register(notificationRoutes, {
+        db: deps.db,
+        push: deps.push ?? new DisabledPushSender(),
+      });
       await api.register(accountRoutes, { db: deps.db, storage: deps.storage });
       await api.register(billingRoutes, {
         db: deps.db,

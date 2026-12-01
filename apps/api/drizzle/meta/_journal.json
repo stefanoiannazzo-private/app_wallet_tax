@@ -15,6 +15,13 @@
       "when": 1796115481659,
       "tag": "0001_dati_f24",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796115803561,
+      "tag": "0002_notifiche",
+      "breakpoints": true
     }
   ]
 }

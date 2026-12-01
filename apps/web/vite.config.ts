@@ -11,6 +11,8 @@ export default defineConfig({
       workbox: {
         // Le chiamate API non vanno mai servite dalla cache del service worker.
         navigateFallbackDenylist: [/^\/api\//],
+        // Gestione delle notifiche push (public/push-handler.js).
+        importScripts: ['push-handler.js'],
       },
       includeAssets: ['icon.svg'],
       manifest: {

@@ -800,3 +800,38 @@ ul.plain {
     max-width: none !important;
   }
 }
+
+/* Promemoria (F1-13) */
+fieldset.checks {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: grid;
+  gap: 0.6rem;
+}
+fieldset.checks legend {
+  margin-bottom: 0.4rem;
+}
+label.check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  line-height: 1.5;
+}
+label.check input[type='checkbox'] {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0.2rem 0 0;
+}
+label.check select {
+  width: auto;
+  display: inline-block;
+  padding: 0.1rem 0.3rem;
+  min-height: 0;
+  font-size: 0.95rem;
+}
+.push-device {
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+}
