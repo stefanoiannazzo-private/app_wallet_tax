@@ -44,6 +44,7 @@ export function OnboardingPage() {
           taxDueCents: prev.taxDueCents ?? 0,
           advancesPaidCents: prev.advancesPaidCents ?? 0,
           contribAdvancesPaidCents: prev.contribAdvancesPaidCents ?? 0,
+          documentId: prev.document?.id ?? null,
           substituteRateBp:
             draft.startupRate && year - Number(draft.vatOpenedOn.slice(0, 4)) < 5 ? 500 : 1500,
           activities:

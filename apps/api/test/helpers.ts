@@ -8,6 +8,7 @@ import { loadConfig } from '../src/config.js';
 import type { Db } from '../src/db/client.js';
 import * as schema from '../src/db/schema.js';
 import { MemoryMailer } from '../src/lib/mailer.js';
+import { MemoryStorage } from '../src/lib/storage.js';
 import { seedReferenceData } from '../src/services/parameters.js';
 
 export async function createTestDb() {
@@ -21,9 +22,11 @@ export async function createTestApp(env: Record<string, string> = {}, clock?: { 
   const { db, close } = await createTestDb();
   await seedReferenceData(db);
   const mailer = new MemoryMailer();
+  const storage = new MemoryStorage();
   const app = buildApp(loadConfig({ NODE_ENV: 'test', ...env }), {
     db,
     mailer,
+    storage,
     ...(clock ? { now: () => clock.now } : {}),
   });
   await app.ready();
@@ -31,6 +34,7 @@ export async function createTestApp(env: Record<string, string> = {}, clock?: { 
     app,
     db,
     mailer,
+    storage,
     async close() {
       await app.close();
       await close();

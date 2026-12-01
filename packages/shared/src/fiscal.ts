@@ -92,7 +92,8 @@ export interface TaxReturn extends z.output<typeof taxReturnSchema> {
 export const paymentSchema = z.object({ paidOn: isoDate, amountCents: cents });
 export const savingSchema = z.object({ savedCents: cents });
 
-export type DeadlineStatus = 'pagata' | 'scaduta' | 'da_pagare';
+/** `precedente`: scaduta prima della registrazione, si presume pagata fuori dall'app. */
+export type DeadlineStatus = 'pagata' | 'scaduta' | 'da_pagare' | 'precedente';
 
 export interface OverviewDeadline extends Deadline {
   status: DeadlineStatus;
@@ -135,4 +136,33 @@ export interface Overview {
 export interface OverviewMissing {
   missing: 'profile' | 'previous_year';
   previousYear: number;
+}
+
+// ---------------------------------------------------------- Eventi straordinari (F2)
+
+export const eventCategorySchema = z.enum(['multa', 'tributo', 'cartella', 'altro']);
+
+export const eventSchema = z.object({
+  category: eventCategorySchema,
+  description: z.string().trim().min(2, "Descrivi l'evento").max(200),
+  amountCents: cents.refine((v) => v > 0, 'Importo non valido'),
+  dueOn: isoDate,
+  installments: z.number().int().min(1).max(120).default(1),
+  documentId: z.uuid().nullable().optional(),
+});
+export type EventInput = z.input<typeof eventSchema>;
+
+export interface ExtraordinaryEvent extends z.output<typeof eventSchema> {
+  id: string;
+  createdAt: string;
+  document: DocumentInfo | null;
+}
+
+export interface DocumentInfo {
+  id: string;
+  kind: 'dichiarazione' | 'evento' | 'altro';
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  createdAt: string;
 }

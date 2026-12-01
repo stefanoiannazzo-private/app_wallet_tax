@@ -4,7 +4,7 @@ import { AuthLayout } from './layouts/AuthLayout';
 import { GuestOnly, RequireAuth } from './layouts/guards';
 import { DashboardPage } from './pages/app/Dashboard';
 import { DeadlinesPage } from './pages/app/Deadlines';
-import { Placeholder } from './pages/app/Placeholder';
+import { EventsPage } from './pages/app/Events';
 import { ProfilePage } from './pages/app/ProfilePage';
 import { OnboardingPage } from './pages/onboarding/Onboarding';
 import { ForgotPasswordPage } from './pages/auth/ForgotPassword';
@@ -58,7 +58,7 @@ export const routes = [
     children: [
       { path: '/', element: <DashboardPage /> },
       { path: '/scadenze', element: <DeadlinesPage /> },
-      { path: '/eventi', element: <Placeholder title="Eventi straordinari" /> },
+      { path: '/eventi', element: <EventsPage /> },
       { path: '/profilo', element: <ProfilePage /> },
     ],
   },

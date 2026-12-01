@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { draftFromProfile, ProfileEditForm } from '../../components/ProfileForm';
+import { FileUpload } from '../../components/FileUpload';
 import { MoneyInput } from '../../components/MoneyInput';
 import { Alert, Button, Card, Loading } from '../../components/ui';
 import { money, percent } from '../../lib/format';
@@ -149,6 +150,23 @@ function ReturnEditor({ r, onDone }: { r: TaxReturn; onDone: () => void }) {
         label="Acconti di contributi versati"
         value={d.contribAdvancesPaidCents}
         onChange={set('contribAdvancesPaidCents')}
+      />
+      <FileUpload
+        kind="dichiarazione"
+        label="PDF della dichiarazione"
+        value={
+          d.documentId
+            ? {
+                id: d.documentId,
+                kind: 'dichiarazione',
+                fileName: 'Apri il PDF',
+                mimeType: 'application/pdf',
+                sizeBytes: 0,
+                createdAt: '',
+              }
+            : null
+        }
+        onChange={(doc) => setD({ ...d, documentId: doc?.id ?? null })}
       />
       {save.error ? <Alert kind="error">{save.error.message}</Alert> : null}
       <div className="row end">

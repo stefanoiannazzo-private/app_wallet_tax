@@ -19,6 +19,7 @@ import {
   savingPlanMonths,
   taxReturnActivities,
   taxReturns,
+  users,
 } from '../db/schema.js';
 import { loadParameters } from './parameters.js';
 
@@ -183,12 +184,23 @@ export async function buildOverview(
     .from(deadlinePayments)
     .where(eq(deadlinePayments.userId, userId));
   const paid = new Map(payments.map((p) => [p.deadlineKey, p]));
+  const [account] = await db
+    .select({ createdAt: users.createdAt })
+    .from(users)
+    .where(eq(users.id, userId));
+  const signedUpOn = account ? isoToday(account.createdAt) : today;
   const deadlines: OverviewDeadline[] = proj.deadlines.map((d) => {
     const p = paid.get(d.key);
     return {
       ...d,
       payment: p ? { paidOn: p.paidOn, amountCents: p.amountCents } : null,
-      status: p ? 'pagata' : d.date < today ? 'scaduta' : 'da_pagare',
+      status: p
+        ? 'pagata'
+        : d.date >= today
+          ? 'da_pagare'
+          : d.date < signedUpOn
+            ? 'precedente'
+            : 'scaduta',
     };
   });
 

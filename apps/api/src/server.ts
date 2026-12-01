@@ -2,6 +2,7 @@ import { buildApp } from './app.js';
 import { loadConfig } from './config.js';
 import { createDb } from './db/client.js';
 import { ConsoleMailer } from './lib/mailer.js';
+import { EncryptedDiskStorage } from './lib/storage.js';
 import { seedReferenceData } from './services/parameters.js';
 
 const config = loadConfig();
@@ -12,7 +13,13 @@ if (!config.DATABASE_URL) {
 
 async function start() {
   const handle = await createDb(config.DATABASE_URL!);
-  const app = buildApp(config, { db: handle.db, mailer: new ConsoleMailer() });
+  if (!config.STORAGE_SECRET)
+    console.warn('STORAGE_SECRET non impostato: uso una chiave di sviluppo');
+  const storage = new EncryptedDiskStorage(
+    config.STORAGE_DIR,
+    config.STORAGE_SECRET ?? 'chiave-di-sviluppo-non-sicura',
+  );
+  const app = buildApp(config, { db: handle.db, mailer: new ConsoleMailer(), storage });
   if (config.RUN_MIGRATIONS) {
     await handle.migrate();
     app.log.info('Migrazioni applicate');

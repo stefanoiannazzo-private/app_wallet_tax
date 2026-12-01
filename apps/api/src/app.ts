@@ -1,4 +1,5 @@
 import cookie from '@fastify/cookie';
+import multipart from '@fastify/multipart';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
 import Fastify, { type FastifyError } from 'fastify';
@@ -6,6 +7,10 @@ import type { Config } from './config.js';
 import type { Db } from './db/client.js';
 import { HttpError } from './lib/errors.js';
 import type { Mailer } from './lib/mailer.js';
+import type { FileStorage } from './lib/storage.js';
+import accountRoutes from './routes/account.js';
+import documentRoutes, { MAX_FILE_BYTES } from './routes/documents.js';
+import eventRoutes from './routes/events.js';
 import authPlugin from './plugins/auth.js';
 import authRoutes from './routes/auth.js';
 import fiscalRoutes from './routes/fiscal.js';
@@ -13,6 +18,7 @@ import fiscalRoutes from './routes/fiscal.js';
 export interface Deps {
   db: Db;
   mailer: Mailer;
+  storage: FileStorage;
   /** Orologio iniettabile per i test. */
   now?: () => Date;
 }
@@ -38,6 +44,7 @@ export function buildApp(config: Config, deps: Deps) {
 
   app.register(cors, { origin: config.CORS_ORIGIN, credentials: true });
   app.register(cookie);
+  app.register(multipart, { limits: { fileSize: MAX_FILE_BYTES, files: 1 } });
   app.register(rateLimit, {
     global: false,
     // Nei test i limiti disturbano: li alziamo.
@@ -85,6 +92,9 @@ export function buildApp(config: Config, deps: Deps) {
         superadminEmail: config.SUPERADMIN_EMAIL,
       });
       await api.register(fiscalRoutes, { db: deps.db, now });
+      await api.register(documentRoutes, { db: deps.db, storage: deps.storage });
+      await api.register(eventRoutes, { db: deps.db });
+      await api.register(accountRoutes, { db: deps.db, storage: deps.storage });
     },
     { prefix: '/api' },
   );

@@ -7,7 +7,8 @@ import type {
   TaxReturnInput,
 } from '@wallet/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, ApiError } from './api';
+import type { DocumentInfo, EventInput, ExtraordinaryEvent } from '@wallet/shared';
+import { api, ApiError, upload } from './api';
 
 export type OverviewResponse = Overview | OverviewMissing;
 export const isMissing = (o: OverviewResponse | undefined): o is OverviewMissing =>
@@ -152,3 +153,43 @@ export function useSaveSaving() {
     onSuccess: refresh,
   });
 }
+
+// ---------------------------------------------------------- Eventi e documenti (F2)
+
+export function useEvents() {
+  return useQuery({ queryKey: ['events'], queryFn: () => api<ExtraordinaryEvent[]>('/events') });
+}
+
+export function useSaveEvent() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: ({ id, ...input }: EventInput & { id?: string }) =>
+      api<ExtraordinaryEvent>(id ? `/events/${id}` : '/events', {
+        method: id ? 'PUT' : 'POST',
+        body: input,
+      }),
+    onSuccess: refresh,
+  });
+}
+
+export function useDeleteEvent() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (id: string) => api(`/events/${id}`, { method: 'DELETE' }),
+    onSuccess: refresh,
+  });
+}
+
+export function useUpload() {
+  return useMutation({
+    mutationFn: ({ file, kind }: { file: File; kind: DocumentInfo['kind'] }) => {
+      const form = new FormData();
+      form.append('kind', kind);
+      form.append('file', file);
+      return upload<DocumentInfo>('/documents', form);
+    },
+  });
+}
+
+export const documentUrl = (id: string) =>
+  `${(import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')}/api/documents/${id}/file`;

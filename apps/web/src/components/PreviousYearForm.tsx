@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import type { DocumentInfo } from '@wallet/shared';
+import { FileUpload } from './FileUpload';
 import { MoneyInput } from './MoneyInput';
 
 export interface PreviousYearDraft {
@@ -8,6 +10,7 @@ export interface PreviousYearDraft {
   taxDueCents: number | null;
   advancesPaidCents: number | null;
   contribAdvancesPaidCents: number | null;
+  document: DocumentInfo | null;
 }
 
 export const emptyPreviousYear = (): PreviousYearDraft => ({
@@ -17,6 +20,7 @@ export const emptyPreviousYear = (): PreviousYearDraft => ({
   taxDueCents: null,
   advancesPaidCents: null,
   contribAdvancesPaidCents: null,
+  document: null,
 });
 
 export function validatePreviousYear(d: PreviousYearDraft): string | null {
@@ -94,6 +98,12 @@ export function PreviousYearForm({
 
       {draft.mode === 'dichiarazione' ? (
         <>
+          <FileUpload
+            kind="dichiarazione"
+            label="PDF della dichiarazione (facoltativo, resta nel tuo archivio)"
+            value={draft.document}
+            onChange={(d) => set({ document: d })}
+          />
           <MoneyInput
             label="Contributi previdenziali dedotti"
             value={draft.contributionsCents}

@@ -18,6 +18,10 @@ const schema = z.object({
   SESSION_DAYS: z.coerce.number().int().positive().default(30),
   /** Email del primo superadmin: alla registrazione riceve il ruolo. */
   SUPERADMIN_EMAIL: z.string().optional(),
+  /** Cartella dei documenti caricati (cifrati). */
+  STORAGE_DIR: z.string().default('./.data/files'),
+  /** Segreto per cifrare i documenti. Obbligatorio in produzione. */
+  STORAGE_SECRET: z.string().min(16).optional(),
   /** Commit del deploy, passato dalla pipeline. */
   APP_VERSION: z.string().default('dev'),
 });
@@ -25,5 +29,9 @@ const schema = z.object({
 export type Config = z.infer<typeof schema>;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
-  return schema.parse(env);
+  const config = schema.parse(env);
+  if (config.NODE_ENV === 'production' && !config.STORAGE_SECRET) {
+    throw new Error('STORAGE_SECRET è obbligatorio in produzione');
+  }
+  return config;
 }

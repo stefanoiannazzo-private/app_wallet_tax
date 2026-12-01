@@ -646,3 +646,30 @@ details summary {
 form > h1 {
   margin: 0;
 }
+
+.upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  padding: 0.75rem;
+  border: 1.5px dashed var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: center;
+  font-size: 0.9rem;
+}
+.upload:hover,
+.upload:focus-within {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

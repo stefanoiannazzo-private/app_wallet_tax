@@ -73,7 +73,8 @@ describe('profilo, dichiarazione e panoramica', () => {
     expect(o.previousYearSource).toBe('dichiarazione');
     expect(o.estimate.revenueCents).toBe(5_000_000);
     const june = o.deadlines.find((d: { key: string }) => d.key === '2026:giugno');
-    expect(june.status).toBe('scaduta');
+    // Scaduta prima della registrazione: si presume pagata fuori dall'app.
+    expect(june.status).toBe('precedente');
     const next = o.deadlines.find((d: { key: string }) => d.key === '2027:giugno');
     expect(next.status).toBe('da_pagare');
     expect(o.plan.months).toHaveLength(7);

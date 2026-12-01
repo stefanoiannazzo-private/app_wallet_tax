@@ -27,6 +27,7 @@ export function PreviousYearSetup({ year }: { year: number }) {
           taxDueCents: draft.taxDueCents ?? 0,
           advancesPaidCents: draft.advancesPaidCents ?? 0,
           contribAdvancesPaidCents: draft.contribAdvancesPaidCents ?? 0,
+          documentId: draft.document?.id ?? null,
           substituteRateBp:
             profile?.startupRate && year - Number(profile.vatOpenedOn.slice(0, 4)) < 5 ? 500 : 1500,
           activities: [],

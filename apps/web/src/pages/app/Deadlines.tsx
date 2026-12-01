@@ -11,6 +11,7 @@ const STATUS: Record<OverviewDeadline['status'], { label: string; cls: string }>
   pagata: { label: 'Pagata', cls: 'badge-ok' },
   scaduta: { label: 'Non registrata', cls: 'badge-danger' },
   da_pagare: { label: 'Da pagare', cls: '' },
+  precedente: { label: 'Passata', cls: '' },
 };
 
 export function DeadlinesPage() {
@@ -21,6 +22,7 @@ export function DeadlinesPage() {
   if (error) return <Alert kind="error">{error.message}</Alert>;
   if (isMissing(data)) return <Navigate to="/" replace />;
   const o = data as Overview;
+  const past = o.deadlines.filter((d) => d.status === 'precedente');
 
   return (
     <div>
@@ -29,53 +31,75 @@ export function DeadlinesPage() {
         Saldo, acconti, contributi ed eventi straordinari fino a giugno {o.currentYear + 1}. Quando
         paghi con F24, segna qui il versamento: il piano si aggiorna.
       </p>
+      {past.length > 0 ? (
+        <details className="card">
+          <summary>
+            {past.length} scadenze precedenti alla tua iscrizione{' '}
+            <span className="muted small">(si considerano già pagate)</span>
+          </summary>
+          <ul className="list">
+            {past.map((d) => (
+              <li key={d.key}>
+                <span className="spacer">
+                  <strong className="num">{date(d.date)}</strong> {d.label}
+                </span>
+                <span className="num">{money(d.amountCents)}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
       <div className="card">
         <ul className="list">
-          {o.deadlines.map((d) => (
-            <li key={d.key} className="deadline">
-              <div className="spacer">
-                <div className="row">
-                  <strong className="num">{date(d.date)}</strong>
-                  <span className={`badge ${STATUS[d.status].cls}`}>{STATUS[d.status].label}</span>
-                  {d.estimated && d.status !== 'pagata' ? (
-                    <span className="badge">stima</span>
+          {o.deadlines
+            .filter((d) => d.status !== 'precedente')
+            .map((d) => (
+              <li key={d.key} className="deadline">
+                <div className="spacer">
+                  <div className="row">
+                    <strong className="num">{date(d.date)}</strong>
+                    <span className={`badge ${STATUS[d.status].cls}`}>
+                      {STATUS[d.status].label}
+                    </span>
+                    {d.estimated && d.status !== 'pagata' ? (
+                      <span className="badge">stima</span>
+                    ) : null}
+                  </div>
+                  <div>{d.label}</div>
+                  <details>
+                    <summary className="small muted">Dettaglio</summary>
+                    <ul className="small">
+                      {d.components.map((c) => (
+                        <li key={c.kind + c.label}>
+                          {c.label}: {money(c.amountCents)}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                  {d.payment ? (
+                    <span className="small muted">
+                      Versati {money(d.payment.amountCents)} il {date(d.payment.paidOn)}
+                    </span>
                   ) : null}
                 </div>
-                <div>{d.label}</div>
-                <details>
-                  <summary className="small muted">Dettaglio</summary>
-                  <ul className="small">
-                    {d.components.map((c) => (
-                      <li key={c.kind + c.label}>
-                        {c.label}: {money(c.amountCents)}
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-                {d.payment ? (
-                  <span className="small muted">
-                    Versati {money(d.payment.amountCents)} il {date(d.payment.paidOn)}
-                  </span>
-                ) : null}
-              </div>
-              <div className="deadline-side">
-                <span className="num strong">{money(d.amountCents)}</span>
-                {d.payment ? (
-                  <button className="link small" onClick={() => undo.mutate(d.key)}>
-                    Annulla
-                  </button>
-                ) : (
-                  <Button
-                    variant="secondary"
-                    className="btn btn-secondary btn-small"
-                    onClick={() => setPaying(d)}
-                  >
-                    Segna pagata
-                  </Button>
-                )}
-              </div>
-            </li>
-          ))}
+                <div className="deadline-side">
+                  <span className="num strong">{money(d.amountCents)}</span>
+                  {d.payment ? (
+                    <button className="link small" onClick={() => undo.mutate(d.key)}>
+                      Annulla
+                    </button>
+                  ) : (
+                    <Button
+                      variant="secondary"
+                      className="btn btn-secondary btn-small"
+                      onClick={() => setPaying(d)}
+                    >
+                      Segna pagata
+                    </Button>
+                  )}
+                </div>
+              </li>
+            ))}
         </ul>
       </div>
       {paying ? <PayDialog d={paying} today={o.today} onClose={() => setPaying(null)} /> : null}
