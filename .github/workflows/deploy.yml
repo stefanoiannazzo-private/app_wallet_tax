@@ -1,0 +1,72 @@
+name: Deploy
+
+# Pubblicazione sospesa (01/12): il workflow parte solo a mano dalla scheda
+# Actions. Per riattivare lo staging automatico ripristinare il trigger push su main.
+# Il workflow resta inattivo finché la variabile SCW_REGISTRY non è impostata
+# (vedi docs/deploy.md).
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Ambiente
+        type: choice
+        options: [staging, production]
+        default: staging
+
+concurrency:
+  group: deploy-${{ github.event.inputs.environment || 'staging' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.SCW_REGISTRY != ''
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment || 'staging' }}
+    env:
+      SCW_ACCESS_KEY: ${{ secrets.SCW_ACCESS_KEY }}
+      SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+      SCW_DEFAULT_PROJECT_ID: ${{ vars.SCW_PROJECT_ID }}
+      SCW_DEFAULT_REGION: fr-par
+      REGISTRY: ${{ vars.SCW_REGISTRY }}
+      TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Login al registry Scaleway
+        run: echo "$SCW_SECRET_KEY" | docker login "${REGISTRY%%/*}" -u nologin --password-stdin
+
+      - name: Build e push API
+        run: |
+          docker build -f apps/api/Dockerfile -t "$REGISTRY/api:$TAG" .
+          docker push "$REGISTRY/api:$TAG"
+
+      - name: Build e push PWA
+        run: |
+          docker build -f apps/web/Dockerfile \
+            --build-arg VITE_API_URL="${{ vars.API_URL }}" \
+            --build-arg VITE_APP_ENV="${{ github.event.inputs.environment || 'staging' }}" \
+            --build-arg VITE_APP_VERSION="$TAG" \
+            -t "$REGISTRY/web-${{ github.event.inputs.environment || 'staging' }}:$TAG" .
+          docker push "$REGISTRY/web-${{ github.event.inputs.environment || 'staging' }}:$TAG"
+
+      - name: Installa la CLI Scaleway
+        run: curl -fsSL https://raw.githubusercontent.com/scaleway/scaleway-cli/master/scripts/get.sh | sh
+
+      - name: Aggiorna i container
+        run: |
+          scw container container update "${{ vars.API_CONTAINER_ID }}" \
+            registry-image="$REGISTRY/api:$TAG" \
+            environment-variables.APP_VERSION="$TAG" redeploy=true
+          scw container container update "${{ vars.WEB_CONTAINER_ID }}" \
+            registry-image="$REGISTRY/web-${{ github.event.inputs.environment || 'staging' }}:$TAG" redeploy=true
+
+      - name: Verifica salute
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "${{ vars.API_URL }}/health" | grep -q "\"version\":\"$TAG\""; then
+              echo "API aggiornata a $TAG"; exit 0
+            fi
+            sleep 10
+          done
+          echo "L'API non risponde con la nuova versione" >&2; exit 1
