@@ -40,16 +40,6 @@ export const advanceMethod = pgEnum('advance_method', ['storico', 'previsionale'
 export const fiscalYearStatus = pgEnum('fiscal_year_status', ['in_corso', 'chiuso', 'dichiarato']);
 export const documentKind = pgEnum('document_kind', ['dichiarazione', 'evento', 'altro']);
 export const eventCategory = pgEnum('event_category', ['multa', 'tributo', 'cartella', 'altro']);
-export const deadlineKind = pgEnum('deadline_kind', [
-  'saldo_imposta',
-  'primo_acconto_imposta',
-  'secondo_acconto_imposta',
-  'contributi_fissi',
-  'saldo_contributi',
-  'primo_acconto_contributi',
-  'secondo_acconto_contributi',
-  'evento_straordinario',
-]);
 export const authTokenKind = pgEnum('auth_token_kind', ['verify_email', 'reset_password']);
 export const subscriptionStatus = pgEnum('subscription_status', [
   'trialing',
@@ -162,6 +152,11 @@ export const fiscalProfiles = pgTable('fiscal_profiles', {
   /** Riduzione 35% per artigiani e commercianti. */
   reduction35: boolean('reduction_35').notNull().default(false),
   advanceMethod: advanceMethod('advance_method').notNull().default('storico'),
+  /** L'utente ha i requisiti per l'aliquota agevolata del 5% (nuova attività). */
+  startupRate: boolean('startup_rate').notNull().default(false),
+  /** Casse professionali: aliquota e contributo minimo (SEMPLIFICAZIONE, vedi motore). */
+  cassaRateBp: integer('cassa_rate_bp'),
+  cassaMinimumCents: money('cassa_minimum_cents'),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -174,9 +169,7 @@ export const profileActivities = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => fiscalProfiles.userId, { onDelete: 'cascade' }),
-    atecoCode: text('ateco_code')
-      .notNull()
-      .references(() => atecoCodes.code),
+    atecoCode: text('ateco_code').notNull(),
     /** Quota dei ricavi in punti base; la somma per utente deve fare 10000 (controllo applicativo). */
     revenueShareBp: integer('revenue_share_bp').notNull(),
   },
@@ -224,6 +217,10 @@ export const fiscalYears = pgTable(
     estimatedRevenueCents: money('estimated_revenue_cents'),
     /** Correzione della stima in corso d'anno (es. +10% = 1000). Assunzione F1-08. */
     estimateAdjustmentBp: integer('estimate_adjustment_bp').notNull().default(0),
+    /** Anno chiuso non ancora dichiarato: dati facoltativi inseriti a mano. */
+    contributionsPaidCents: money('contributions_paid_cents'),
+    taxAdvancesPaidCents: money('tax_advances_paid_cents'),
+    contribAdvancesPaidCents: money('contrib_advances_paid_cents'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -248,6 +245,7 @@ export const taxReturns = pgTable(
     contributionsDeductedCents: money('contributions_deducted_cents').notNull().default(0),
     taxDueCents: money('tax_due_cents').notNull().default(0),
     advancesPaidCents: money('advances_paid_cents').notNull().default(0),
+    contribAdvancesPaidCents: money('contrib_advances_paid_cents').notNull().default(0),
     substituteRateBp: integer('substitute_rate_bp').notNull(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -261,9 +259,7 @@ export const taxReturnActivities = pgTable(
     taxReturnId: uuid('tax_return_id')
       .notNull()
       .references(() => taxReturns.id, { onDelete: 'cascade' }),
-    atecoCode: text('ateco_code')
-      .notNull()
-      .references(() => atecoCodes.code),
+    atecoCode: text('ateco_code').notNull(),
     revenueCents: money('revenue_cents').notNull(),
   },
   (t) => [primaryKey({ columns: [t.taxReturnId, t.atecoCode] })],
@@ -277,7 +273,7 @@ export const receipts = pgTable(
     fiscalYearId: uuid('fiscal_year_id')
       .notNull()
       .references(() => fiscalYears.id, { onDelete: 'cascade' }),
-    atecoCode: text('ateco_code').references(() => atecoCodes.code),
+    atecoCode: text('ateco_code'),
     amountCents: money('amount_cents').notNull(),
     receivedOn: date('received_on').notNull(),
     note: text('note'),
@@ -317,30 +313,24 @@ export const extraordinaryEvents = pgTable(
 
 // ---------------------------------------------------------------- Scadenzario (F1-10)
 
-export const deadlines = pgTable(
-  'deadlines',
+/**
+ * Le scadenze si calcolano ogni volta dal motore (chiave stabile, es. "2027:giugno").
+ * Qui si salva solo il versamento che l'utente dichiara di aver fatto (l'app non paga).
+ */
+export const deadlinePayments = pgTable(
+  'deadline_payments',
   {
-    id: id(),
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    fiscalYearId: uuid('fiscal_year_id').references(() => fiscalYears.id, { onDelete: 'cascade' }),
-    eventId: uuid('event_id').references(() => extraordinaryEvents.id, { onDelete: 'cascade' }),
-    kind: deadlineKind('kind').notNull(),
-    dueOn: date('due_on').notNull(),
+    deadlineKey: text('deadline_key').notNull(),
+    paidOn: date('paid_on').notNull(),
     amountCents: money('amount_cents').notNull(),
-    /** Registrazione del versamento fatto dall'utente (l'app non paga). */
-    paidOn: date('paid_on'),
-    paidAmountCents: money('paid_amount_cents'),
     createdAt: createdAt(),
-    updatedAt: updatedAt(),
   },
   (t) => [
-    index('deadlines_user_due_idx').on(t.userId, t.dueOn),
-    check(
-      'deadlines_event_link',
-      sql`(${t.kind} = 'evento_straordinario') = (${t.eventId} is not null)`,
-    ),
+    primaryKey({ columns: [t.userId, t.deadlineKey] }),
+    check('deadline_payments_amount_non_negative', sql`${t.amountCents} >= 0`),
   ],
 );
 
@@ -355,7 +345,8 @@ export const savingPlanMonths = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     /** Primo giorno del mese. */
     month: date('month').notNull(),
-    targetCents: money('target_cents').notNull(),
+    /** Quota suggerita dal piano quando l'utente ha registrato il mese. */
+    targetCents: money('target_cents').notNull().default(0),
     /** Quanto l'utente dichiara di aver messo da parte (salvadanaio virtuale). */
     savedCents: money('saved_cents').notNull().default(0),
     computedAt: timestamp('computed_at', { withTimezone: true }).notNull().defaultNow(),

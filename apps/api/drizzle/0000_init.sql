@@ -1,5 +1,5 @@
 CREATE TYPE "public"."advance_method" AS ENUM('storico', 'previsionale');--> statement-breakpoint
-CREATE TYPE "public"."deadline_kind" AS ENUM('saldo_imposta', 'primo_acconto_imposta', 'secondo_acconto_imposta', 'contributi_fissi', 'saldo_contributi', 'primo_acconto_contributi', 'secondo_acconto_contributi', 'evento_straordinario');--> statement-breakpoint
+CREATE TYPE "public"."auth_token_kind" AS ENUM('verify_email', 'reset_password');--> statement-breakpoint
 CREATE TYPE "public"."document_kind" AS ENUM('dichiarazione', 'evento', 'altro');--> statement-breakpoint
 CREATE TYPE "public"."event_category" AS ENUM('multa', 'tributo', 'cartella', 'altro');--> statement-breakpoint
 CREATE TYPE "public"."fiscal_year_status" AS ENUM('in_corso', 'chiuso', 'dichiarato');--> statement-breakpoint
@@ -13,19 +13,23 @@ CREATE TABLE "ateco_codes" (
 	"classification" text DEFAULT 'ATECO 2025' NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "deadlines" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+CREATE TABLE "auth_tokens" (
+	"id" text PRIMARY KEY NOT NULL,
 	"user_id" uuid NOT NULL,
-	"fiscal_year_id" uuid,
-	"event_id" uuid,
-	"kind" "deadline_kind" NOT NULL,
-	"due_on" date NOT NULL,
+	"kind" "auth_token_kind" NOT NULL,
+	"expires_at" timestamp with time zone NOT NULL,
+	"used_at" timestamp with time zone,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "deadline_payments" (
+	"user_id" uuid NOT NULL,
+	"deadline_key" text NOT NULL,
+	"paid_on" date NOT NULL,
 	"amount_cents" bigint NOT NULL,
-	"paid_on" date,
-	"paid_amount_cents" bigint,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "deadlines_event_link" CHECK (("deadlines"."kind" = 'evento_straordinario') = ("deadlines"."event_id" is not null))
+	CONSTRAINT "deadline_payments_user_id_deadline_key_pk" PRIMARY KEY("user_id","deadline_key"),
+	CONSTRAINT "deadline_payments_amount_non_negative" CHECK ("deadline_payments"."amount_cents" >= 0)
 );
 --> statement-breakpoint
 CREATE TABLE "documents" (
@@ -68,6 +72,9 @@ CREATE TABLE "fiscal_profiles" (
 	"cassa_code" text,
 	"reduction_35" boolean DEFAULT false NOT NULL,
 	"advance_method" "advance_method" DEFAULT 'storico' NOT NULL,
+	"startup_rate" boolean DEFAULT false NOT NULL,
+	"cassa_rate_bp" integer,
+	"cassa_minimum_cents" bigint,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
@@ -80,6 +87,9 @@ CREATE TABLE "fiscal_years" (
 	"declared_revenue_cents" bigint,
 	"estimated_revenue_cents" bigint,
 	"estimate_adjustment_bp" integer DEFAULT 0 NOT NULL,
+	"contributions_paid_cents" bigint,
+	"tax_advances_paid_cents" bigint,
+	"contrib_advances_paid_cents" bigint,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "fiscal_years_revenue_non_negative" CHECK (coalesce("fiscal_years"."declared_revenue_cents", 0) >= 0)
@@ -132,11 +142,19 @@ CREATE TABLE "receipts" (
 CREATE TABLE "saving_plan_months" (
 	"user_id" uuid NOT NULL,
 	"month" date NOT NULL,
-	"target_cents" bigint NOT NULL,
+	"target_cents" bigint DEFAULT 0 NOT NULL,
 	"saved_cents" bigint DEFAULT 0 NOT NULL,
 	"computed_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "saving_plan_months_user_id_month_pk" PRIMARY KEY("user_id","month"),
 	CONSTRAINT "saving_month_first_day" CHECK (extract(day from "saving_plan_months"."month") = 1)
+);
+--> statement-breakpoint
+CREATE TABLE "sessions" (
+	"id" text PRIMARY KEY NOT NULL,
+	"user_id" uuid NOT NULL,
+	"expires_at" timestamp with time zone NOT NULL,
+	"user_agent" text,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "subscriptions" (
@@ -175,6 +193,7 @@ CREATE TABLE "tax_returns" (
 	"contributions_deducted_cents" bigint DEFAULT 0 NOT NULL,
 	"tax_due_cents" bigint DEFAULT 0 NOT NULL,
 	"advances_paid_cents" bigint DEFAULT 0 NOT NULL,
+	"contrib_advances_paid_cents" bigint DEFAULT 0 NOT NULL,
 	"substitute_rate_bp" integer NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
@@ -191,9 +210,8 @@ CREATE TABLE "users" (
 	"deleted_at" timestamp with time zone
 );
 --> statement-breakpoint
-ALTER TABLE "deadlines" ADD CONSTRAINT "deadlines_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "deadlines" ADD CONSTRAINT "deadlines_fiscal_year_id_fiscal_years_id_fk" FOREIGN KEY ("fiscal_year_id") REFERENCES "public"."fiscal_years"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "deadlines" ADD CONSTRAINT "deadlines_event_id_extraordinary_events_id_fk" FOREIGN KEY ("event_id") REFERENCES "public"."extraordinary_events"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "auth_tokens" ADD CONSTRAINT "auth_tokens_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "deadline_payments" ADD CONSTRAINT "deadline_payments_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "documents" ADD CONSTRAINT "documents_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "extraordinary_events" ADD CONSTRAINT "extraordinary_events_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "extraordinary_events" ADD CONSTRAINT "extraordinary_events_document_id_documents_id_fk" FOREIGN KEY ("document_id") REFERENCES "public"."documents"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
@@ -203,23 +221,22 @@ ALTER TABLE "oauth_accounts" ADD CONSTRAINT "oauth_accounts_user_id_users_id_fk"
 ALTER TABLE "plan_features" ADD CONSTRAINT "plan_features_plan_id_plans_id_fk" FOREIGN KEY ("plan_id") REFERENCES "public"."plans"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "plan_features" ADD CONSTRAINT "plan_features_feature_key_features_key_fk" FOREIGN KEY ("feature_key") REFERENCES "public"."features"("key") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "profile_activities" ADD CONSTRAINT "profile_activities_user_id_fiscal_profiles_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."fiscal_profiles"("user_id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "profile_activities" ADD CONSTRAINT "profile_activities_ateco_code_ateco_codes_code_fk" FOREIGN KEY ("ateco_code") REFERENCES "public"."ateco_codes"("code") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "receipts" ADD CONSTRAINT "receipts_fiscal_year_id_fiscal_years_id_fk" FOREIGN KEY ("fiscal_year_id") REFERENCES "public"."fiscal_years"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "receipts" ADD CONSTRAINT "receipts_ateco_code_ateco_codes_code_fk" FOREIGN KEY ("ateco_code") REFERENCES "public"."ateco_codes"("code") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "saving_plan_months" ADD CONSTRAINT "saving_plan_months_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "sessions" ADD CONSTRAINT "sessions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "subscriptions" ADD CONSTRAINT "subscriptions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "subscriptions" ADD CONSTRAINT "subscriptions_plan_id_plans_id_fk" FOREIGN KEY ("plan_id") REFERENCES "public"."plans"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "tax_parameters" ADD CONSTRAINT "tax_parameters_updated_by_users_id_fk" FOREIGN KEY ("updated_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "tax_return_activities" ADD CONSTRAINT "tax_return_activities_tax_return_id_tax_returns_id_fk" FOREIGN KEY ("tax_return_id") REFERENCES "public"."tax_returns"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "tax_return_activities" ADD CONSTRAINT "tax_return_activities_ateco_code_ateco_codes_code_fk" FOREIGN KEY ("ateco_code") REFERENCES "public"."ateco_codes"("code") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "tax_returns" ADD CONSTRAINT "tax_returns_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "tax_returns" ADD CONSTRAINT "tax_returns_document_id_documents_id_fk" FOREIGN KEY ("document_id") REFERENCES "public"."documents"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "ateco_codes_group_idx" ON "ateco_codes" USING btree ("coefficient_group_id");--> statement-breakpoint
-CREATE INDEX "deadlines_user_due_idx" ON "deadlines" USING btree ("user_id","due_on");--> statement-breakpoint
+CREATE INDEX "auth_tokens_user_kind_idx" ON "auth_tokens" USING btree ("user_id","kind");--> statement-breakpoint
 CREATE INDEX "documents_user_idx" ON "documents" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "events_user_idx" ON "extraordinary_events" USING btree ("user_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "fiscal_years_user_year" ON "fiscal_years" USING btree ("user_id","year");--> statement-breakpoint
 CREATE UNIQUE INDEX "profile_activities_user_ateco" ON "profile_activities" USING btree ("user_id","ateco_code");--> statement-breakpoint
 CREATE INDEX "receipts_year_idx" ON "receipts" USING btree ("fiscal_year_id");--> statement-breakpoint
+CREATE INDEX "sessions_user_idx" ON "sessions" USING btree ("user_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "tax_returns_user_year" ON "tax_returns" USING btree ("user_id","tax_year");--> statement-breakpoint
 CREATE UNIQUE INDEX "users_email_unique" ON "users" USING btree (lower("email"));

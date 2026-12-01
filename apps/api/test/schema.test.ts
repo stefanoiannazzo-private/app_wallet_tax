@@ -66,34 +66,19 @@ describe('schema del database', () => {
     );
   });
 
-  it('collega le scadenze da evento straordinario al loro evento', async () => {
+  it('registra un solo versamento per scadenza', async () => {
     const [user] = await db.select().from(s.users);
-    await rejectsWith(
-      db.insert(s.deadlines).values({
-        userId: user!.id,
-        kind: 'evento_straordinario',
-        dueOn: '2027-03-31',
-        amountCents: 15000,
-      }),
-      'deadlines_event_link',
-    );
-    const [event] = await db
-      .insert(s.extraordinaryEvents)
-      .values({
-        userId: user!.id,
-        category: 'multa',
-        description: 'Multa',
-        amountCents: 15000,
-        dueOn: '2027-03-31',
-      })
-      .returning();
-    await db.insert(s.deadlines).values({
+    const row = {
       userId: user!.id,
-      eventId: event!.id,
-      kind: 'evento_straordinario',
-      dueOn: '2027-03-31',
-      amountCents: 15000,
-    });
+      deadlineKey: '2027:giugno',
+      paidOn: '2027-06-28',
+      amountCents: 120_000,
+    };
+    await db.insert(s.deadlinePayments).values(row);
+    await rejectsWith(
+      db.insert(s.deadlinePayments).values(row),
+      'deadline_payments_user_id_deadline_key_pk',
+    );
   });
 
   it('gestisce le funzioni per piano', async () => {
@@ -117,7 +102,7 @@ describe('schema del database', () => {
     const [user] = await db.select().from(s.users);
     await db.delete(s.users);
     expect(await db.select().from(s.profileActivities)).toHaveLength(0);
-    expect(await db.select().from(s.deadlines)).toHaveLength(0);
+    expect(await db.select().from(s.deadlinePayments)).toHaveLength(0);
     expect(user).toBeDefined();
   });
 });

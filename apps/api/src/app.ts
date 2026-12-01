@@ -8,13 +8,17 @@ import { HttpError } from './lib/errors.js';
 import type { Mailer } from './lib/mailer.js';
 import authPlugin from './plugins/auth.js';
 import authRoutes from './routes/auth.js';
+import fiscalRoutes from './routes/fiscal.js';
 
 export interface Deps {
   db: Db;
   mailer: Mailer;
+  /** Orologio iniettabile per i test. */
+  now?: () => Date;
 }
 
 export function buildApp(config: Config, deps: Deps) {
+  const now = deps.now ?? (() => new Date());
   const app = Fastify({
     logger:
       config.NODE_ENV === 'test'
@@ -80,6 +84,7 @@ export function buildApp(config: Config, deps: Deps) {
         appUrl: config.APP_URL,
         superadminEmail: config.SUPERADMIN_EMAIL,
       });
+      await api.register(fiscalRoutes, { db: deps.db, now });
     },
     { prefix: '/api' },
   );

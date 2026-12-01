@@ -3,6 +3,7 @@ import { loadConfig } from './config.js';
 import { createDb } from './db/client.js';
 import { ConsoleMailer } from './lib/mailer.js';
 import { runMigrations } from './migrate.js';
+import { seedReferenceData } from './services/parameters.js';
 
 const config = loadConfig();
 if (!config.DATABASE_URL) {
@@ -17,6 +18,7 @@ async function start() {
     await runMigrations(config.DATABASE_URL!);
     app.log.info('Migrazioni applicate');
   }
+  await seedReferenceData(db);
   await app.listen({ port: config.PORT, host: '0.0.0.0' });
 }
 

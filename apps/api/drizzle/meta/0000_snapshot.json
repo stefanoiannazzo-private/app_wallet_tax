@@ -1,5 +1,5 @@
 {
-  "id": "cb838bed-90a4-431c-b19e-f341974a4cd8",
+  "id": "00cdf799-f612-46f6-a5f9-42ade86603c2",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -58,16 +58,15 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.deadlines": {
-      "name": "deadlines",
+    "public.auth_tokens": {
+      "name": "auth_tokens",
       "schema": "",
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "notNull": true
         },
         "user_id": {
           "name": "user_id",
@@ -75,46 +74,22 @@
           "primaryKey": false,
           "notNull": true
         },
-        "fiscal_year_id": {
-          "name": "fiscal_year_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "event_id": {
-          "name": "event_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "kind": {
           "name": "kind",
-          "type": "deadline_kind",
+          "type": "auth_token_kind",
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": true
         },
-        "due_on": {
-          "name": "due_on",
-          "type": "date",
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true
         },
-        "amount_cents": {
-          "name": "amount_cents",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "paid_on": {
-          "name": "paid_on",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "paid_amount_cents": {
-          "name": "paid_amount_cents",
-          "type": "bigint",
+        "used_at": {
+          "name": "used_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },
@@ -124,18 +99,11 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
         }
       },
       "indexes": {
-        "deadlines_user_due_idx": {
-          "name": "deadlines_user_due_idx",
+        "auth_tokens_user_kind_idx": {
+          "name": "auth_tokens_user_kind_idx",
           "columns": [
             {
               "expression": "user_id",
@@ -144,7 +112,7 @@
               "nulls": "last"
             },
             {
-              "expression": "due_on",
+              "expression": "kind",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -157,30 +125,16 @@
         }
       },
       "foreignKeys": {
-        "deadlines_user_id_users_id_fk": {
-          "name": "deadlines_user_id_users_id_fk",
-          "tableFrom": "deadlines",
+        "auth_tokens_user_id_users_id_fk": {
+          "name": "auth_tokens_user_id_users_id_fk",
+          "tableFrom": "auth_tokens",
           "tableTo": "users",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "deadlines_fiscal_year_id_fiscal_years_id_fk": {
-          "name": "deadlines_fiscal_year_id_fiscal_years_id_fk",
-          "tableFrom": "deadlines",
-          "tableTo": "fiscal_years",
-          "columnsFrom": ["fiscal_year_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "deadlines_event_id_extraordinary_events_id_fk": {
-          "name": "deadlines_event_id_extraordinary_events_id_fk",
-          "tableFrom": "deadlines",
-          "tableTo": "extraordinary_events",
-          "columnsFrom": ["event_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -188,10 +142,76 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.deadline_payments": {
+      "name": "deadline_payments",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "deadline_key": {
+          "name": "deadline_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "paid_on": {
+          "name": "paid_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount_cents": {
+          "name": "amount_cents",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "deadline_payments_user_id_users_id_fk": {
+          "name": "deadline_payments_user_id_users_id_fk",
+          "tableFrom": "deadline_payments",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "deadline_payments_user_id_deadline_key_pk": {
+          "name": "deadline_payments_user_id_deadline_key_pk",
+          "columns": [
+            "user_id",
+            "deadline_key"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
       "checkConstraints": {
-        "deadlines_event_link": {
-          "name": "deadlines_event_link",
-          "value": "(\"deadlines\".\"kind\" = 'evento_straordinario') = (\"deadlines\".\"event_id\" is not null)"
+        "deadline_payments_amount_non_negative": {
+          "name": "deadline_payments_amount_non_negative",
+          "value": "\"deadline_payments\".\"amount_cents\" >= 0"
         }
       },
       "isRLSEnabled": false
@@ -280,8 +300,12 @@
           "name": "documents_user_id_users_id_fk",
           "tableFrom": "documents",
           "tableTo": "users",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -291,7 +315,9 @@
         "documents_storage_key_unique": {
           "name": "documents_storage_key_unique",
           "nullsNotDistinct": false,
-          "columns": ["storage_key"]
+          "columns": [
+            "storage_key"
+          ]
         }
       },
       "policies": {},
@@ -390,8 +416,12 @@
           "name": "extraordinary_events_user_id_users_id_fk",
           "tableFrom": "extraordinary_events",
           "tableTo": "users",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -399,8 +429,12 @@
           "name": "extraordinary_events_document_id_documents_id_fk",
           "tableFrom": "extraordinary_events",
           "tableTo": "documents",
-          "columnsFrom": ["document_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "document_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -489,6 +523,25 @@
           "notNull": true,
           "default": "'storico'"
         },
+        "startup_rate": {
+          "name": "startup_rate",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "cassa_rate_bp": {
+          "name": "cassa_rate_bp",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cassa_minimum_cents": {
+          "name": "cassa_minimum_cents",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -510,8 +563,12 @@
           "name": "fiscal_profiles_user_id_users_id_fk",
           "tableFrom": "fiscal_profiles",
           "tableTo": "users",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -572,6 +629,24 @@
           "notNull": true,
           "default": 0
         },
+        "contributions_paid_cents": {
+          "name": "contributions_paid_cents",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tax_advances_paid_cents": {
+          "name": "tax_advances_paid_cents",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contrib_advances_paid_cents": {
+          "name": "contrib_advances_paid_cents",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -615,8 +690,12 @@
           "name": "fiscal_years_user_id_users_id_fk",
           "tableFrom": "fiscal_years",
           "tableTo": "users",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -668,8 +747,12 @@
           "name": "oauth_accounts_user_id_users_id_fk",
           "tableFrom": "oauth_accounts",
           "tableTo": "users",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -677,7 +760,10 @@
       "compositePrimaryKeys": {
         "oauth_accounts_provider_provider_user_id_pk": {
           "name": "oauth_accounts_provider_provider_user_id_pk",
-          "columns": ["provider", "provider_user_id"]
+          "columns": [
+            "provider",
+            "provider_user_id"
+          ]
         }
       },
       "uniqueConstraints": {},
@@ -722,8 +808,12 @@
           "name": "plan_features_plan_id_plans_id_fk",
           "tableFrom": "plan_features",
           "tableTo": "plans",
-          "columnsFrom": ["plan_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "plan_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -731,8 +821,12 @@
           "name": "plan_features_feature_key_features_key_fk",
           "tableFrom": "plan_features",
           "tableTo": "features",
-          "columnsFrom": ["feature_key"],
-          "columnsTo": ["key"],
+          "columnsFrom": [
+            "feature_key"
+          ],
+          "columnsTo": [
+            "key"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -740,7 +834,10 @@
       "compositePrimaryKeys": {
         "plan_features_plan_id_feature_key_pk": {
           "name": "plan_features_plan_id_feature_key_pk",
-          "columns": ["plan_id", "feature_key"]
+          "columns": [
+            "plan_id",
+            "feature_key"
+          ]
         }
       },
       "uniqueConstraints": {},
@@ -857,18 +954,13 @@
           "name": "profile_activities_user_id_fiscal_profiles_user_id_fk",
           "tableFrom": "profile_activities",
           "tableTo": "fiscal_profiles",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["user_id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "user_id"
+          ],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "profile_activities_ateco_code_ateco_codes_code_fk": {
-          "name": "profile_activities_ateco_code_ateco_codes_code_fk",
-          "tableFrom": "profile_activities",
-          "tableTo": "ateco_codes",
-          "columnsFrom": ["ateco_code"],
-          "columnsTo": ["code"],
-          "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
@@ -954,18 +1046,13 @@
           "name": "receipts_fiscal_year_id_fiscal_years_id_fk",
           "tableFrom": "receipts",
           "tableTo": "fiscal_years",
-          "columnsFrom": ["fiscal_year_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "fiscal_year_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "receipts_ateco_code_ateco_codes_code_fk": {
-          "name": "receipts_ateco_code_ateco_codes_code_fk",
-          "tableFrom": "receipts",
-          "tableTo": "ateco_codes",
-          "columnsFrom": ["ateco_code"],
-          "columnsTo": ["code"],
-          "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
@@ -1000,7 +1087,8 @@
           "name": "target_cents",
           "type": "bigint",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "default": 0
         },
         "saved_cents": {
           "name": "saved_cents",
@@ -1023,8 +1111,12 @@
           "name": "saving_plan_months_user_id_users_id_fk",
           "tableFrom": "saving_plan_months",
           "tableTo": "users",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1032,7 +1124,10 @@
       "compositePrimaryKeys": {
         "saving_plan_months_user_id_month_pk": {
           "name": "saving_plan_months_user_id_month_pk",
-          "columns": ["user_id", "month"]
+          "columns": [
+            "user_id",
+            "month"
+          ]
         }
       },
       "uniqueConstraints": {},
@@ -1043,6 +1138,80 @@
           "value": "extract(day from \"saving_plan_months\".\"month\") = 1"
         }
       },
+      "isRLSEnabled": false
+    },
+    "public.sessions": {
+      "name": "sessions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_agent": {
+          "name": "user_agent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "sessions_user_idx": {
+          "name": "sessions_user_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sessions_user_id_users_id_fk": {
+          "name": "sessions_user_id_users_id_fk",
+          "tableFrom": "sessions",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.subscriptions": {
@@ -1100,8 +1269,12 @@
           "name": "subscriptions_user_id_users_id_fk",
           "tableFrom": "subscriptions",
           "tableTo": "users",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1109,8 +1282,12 @@
           "name": "subscriptions_plan_id_plans_id_fk",
           "tableFrom": "subscriptions",
           "tableTo": "plans",
-          "columnsFrom": ["plan_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "plan_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1120,12 +1297,16 @@
         "subscriptions_stripe_customer_id_unique": {
           "name": "subscriptions_stripe_customer_id_unique",
           "nullsNotDistinct": false,
-          "columns": ["stripe_customer_id"]
+          "columns": [
+            "stripe_customer_id"
+          ]
         },
         "subscriptions_stripe_subscription_id_unique": {
           "name": "subscriptions_stripe_subscription_id_unique",
           "nullsNotDistinct": false,
-          "columns": ["stripe_subscription_id"]
+          "columns": [
+            "stripe_subscription_id"
+          ]
         }
       },
       "policies": {},
@@ -1175,8 +1356,12 @@
           "name": "tax_parameters_updated_by_users_id_fk",
           "tableFrom": "tax_parameters",
           "tableTo": "users",
-          "columnsFrom": ["updated_by"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "updated_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1216,25 +1401,23 @@
           "name": "tax_return_activities_tax_return_id_tax_returns_id_fk",
           "tableFrom": "tax_return_activities",
           "tableTo": "tax_returns",
-          "columnsFrom": ["tax_return_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "tax_return_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "tax_return_activities_ateco_code_ateco_codes_code_fk": {
-          "name": "tax_return_activities_ateco_code_ateco_codes_code_fk",
-          "tableFrom": "tax_return_activities",
-          "tableTo": "ateco_codes",
-          "columnsFrom": ["ateco_code"],
-          "columnsTo": ["code"],
-          "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "tax_return_activities_tax_return_id_ateco_code_pk": {
           "name": "tax_return_activities_tax_return_id_ateco_code_pk",
-          "columns": ["tax_return_id", "ateco_code"]
+          "columns": [
+            "tax_return_id",
+            "ateco_code"
+          ]
         }
       },
       "uniqueConstraints": {},
@@ -1298,6 +1481,13 @@
           "notNull": true,
           "default": 0
         },
+        "contrib_advances_paid_cents": {
+          "name": "contrib_advances_paid_cents",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
         "substitute_rate_bp": {
           "name": "substitute_rate_bp",
           "type": "integer",
@@ -1347,8 +1537,12 @@
           "name": "tax_returns_user_id_users_id_fk",
           "tableFrom": "tax_returns",
           "tableTo": "users",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1356,8 +1550,12 @@
           "name": "tax_returns_document_id_documents_id_fk",
           "tableFrom": "tax_returns",
           "tableTo": "documents",
-          "columnsFrom": ["document_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "document_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1455,51 +1653,75 @@
     "public.advance_method": {
       "name": "advance_method",
       "schema": "public",
-      "values": ["storico", "previsionale"]
+      "values": [
+        "storico",
+        "previsionale"
+      ]
     },
-    "public.deadline_kind": {
-      "name": "deadline_kind",
+    "public.auth_token_kind": {
+      "name": "auth_token_kind",
       "schema": "public",
       "values": [
-        "saldo_imposta",
-        "primo_acconto_imposta",
-        "secondo_acconto_imposta",
-        "contributi_fissi",
-        "saldo_contributi",
-        "primo_acconto_contributi",
-        "secondo_acconto_contributi",
-        "evento_straordinario"
+        "verify_email",
+        "reset_password"
       ]
     },
     "public.document_kind": {
       "name": "document_kind",
       "schema": "public",
-      "values": ["dichiarazione", "evento", "altro"]
+      "values": [
+        "dichiarazione",
+        "evento",
+        "altro"
+      ]
     },
     "public.event_category": {
       "name": "event_category",
       "schema": "public",
-      "values": ["multa", "tributo", "cartella", "altro"]
+      "values": [
+        "multa",
+        "tributo",
+        "cartella",
+        "altro"
+      ]
     },
     "public.fiscal_year_status": {
       "name": "fiscal_year_status",
       "schema": "public",
-      "values": ["in_corso", "chiuso", "dichiarato"]
+      "values": [
+        "in_corso",
+        "chiuso",
+        "dichiarato"
+      ]
     },
     "public.social_security_scheme": {
       "name": "social_security_scheme",
       "schema": "public",
-      "values": ["gestione_separata", "artigiani", "commercianti", "cassa_professionale"]
+      "values": [
+        "gestione_separata",
+        "artigiani",
+        "commercianti",
+        "cassa_professionale"
+      ]
     },
     "public.subscription_status": {
       "name": "subscription_status",
       "schema": "public",
-      "values": ["trialing", "active", "past_due", "canceled", "incomplete"]
+      "values": [
+        "trialing",
+        "active",
+        "past_due",
+        "canceled",
+        "incomplete"
+      ]
     },
     "public.user_role": {
       "name": "user_role",
       "schema": "public",
-      "values": ["user", "superadmin"]
+      "values": [
+        "user",
+        "superadmin"
+      ]
     }
   },
   "schemas": {},

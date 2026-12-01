@@ -8,6 +8,7 @@ import { loadConfig } from '../src/config.js';
 import type { Db } from '../src/db/client.js';
 import * as schema from '../src/db/schema.js';
 import { MemoryMailer } from '../src/lib/mailer.js';
+import { seedReferenceData } from '../src/services/parameters.js';
 
 export async function createTestDb() {
   const client = new PGlite();
@@ -16,10 +17,15 @@ export async function createTestDb() {
   return { db: db as unknown as Db, close: () => client.close() };
 }
 
-export async function createTestApp(env: Record<string, string> = {}) {
+export async function createTestApp(env: Record<string, string> = {}, clock?: { now: Date }) {
   const { db, close } = await createTestDb();
+  await seedReferenceData(db);
   const mailer = new MemoryMailer();
-  const app = buildApp(loadConfig({ NODE_ENV: 'test', ...env }), { db, mailer });
+  const app = buildApp(loadConfig({ NODE_ENV: 'test', ...env }), {
+    db,
+    mailer,
+    ...(clock ? { now: () => clock.now } : {}),
+  });
   await app.ready();
   return {
     app,

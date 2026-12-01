@@ -9,7 +9,8 @@ export class HttpError extends Error {
   }
 }
 
-export const badRequest = (code: string, message: string) => new HttpError(400, code, message);
+export const badRequest = (code: string, message: string, field?: string) =>
+  new HttpError(400, code, message, field);
 export const unauthorized = (message = 'Accesso richiesto') =>
   new HttpError(401, 'unauthorized', message);
 export const forbidden = (message = 'Operazione non consentita') =>

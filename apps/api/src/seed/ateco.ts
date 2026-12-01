@@ -1,0 +1,61 @@
+/**
+ * Elenco PARZIALE di codici ATECO 2025 frequenti tra i forfettari, solo per la
+ * ricerca nell'onboarding. Va sostituito con il file ufficiale ISTAT tramite
+ * l'import CSV del pannello admin (F1-04). Il coefficiente non dipende da
+ * questa tabella: si ricava dal prefisso del codice nei parametri dell'anno.
+ */
+export const ATECO_SEED: [code: string, description: string][] = [
+  ['62.10.00', 'Attività di programmazione informatica'],
+  ['62.20.10', "Consulenza nel settore delle tecnologie dell'informatica"],
+  ['62.90.00', "Altre attività dei servizi connessi alle tecnologie dell'informatica"],
+  ['63.10.00', 'Elaborazione dati, hosting e attività connesse'],
+  ['69.10.10', 'Attività degli studi legali'],
+  ['69.20.11', 'Servizi forniti da dottori commercialisti'],
+  ['69.20.13', 'Servizi forniti da consulenti del lavoro'],
+  [
+    '70.22.09',
+    'Altre attività di consulenza imprenditoriale e altra consulenza amministrativo-gestionale',
+  ],
+  ['71.11.00', 'Attività degli studi di architettura'],
+  ['71.12.10', 'Attività degli studi di ingegneria'],
+  ['71.12.20', 'Servizi di progettazione di ingegneria integrata'],
+  [
+    '72.10.00',
+    "Ricerca e sviluppo sperimentale nel campo delle scienze naturali e dell'ingegneria",
+  ],
+  ['73.11.01', 'Ideazione di campagne pubblicitarie'],
+  ['73.30.00', 'Attività di pubbliche relazioni e comunicazione'],
+  ['74.10.10', 'Attività di design di moda e design industriale'],
+  ['74.10.21', 'Attività dei disegnatori grafici di pagine web'],
+  ['74.10.29', 'Altre attività dei disegnatori grafici'],
+  ['74.20.11', 'Attività di fotoreporter'],
+  ['74.20.19', 'Altre attività di riprese fotografiche'],
+  ['74.30.00', 'Traduzione e interpretariato'],
+  ['74.90.99', 'Altre attività professionali n.c.a.'],
+  ['85.59.20', 'Corsi di formazione e corsi di aggiornamento professionale'],
+  ['85.52.09', 'Altra formazione culturale'],
+  ['86.90.21', 'Fisioterapia'],
+  ['86.90.29', 'Altre attività paramediche indipendenti n.c.a.'],
+  ['86.90.30', 'Attività svolta da psicologi'],
+  ['90.03.09', 'Altre creazioni artistiche e letterarie'],
+  ['59.11.00', 'Attività di produzione cinematografica, di video e di programmi televisivi'],
+  ['43.21.01', 'Installazione di impianti elettrici in edifici o in altre opere di costruzione'],
+  [
+    '43.22.01',
+    "Installazione di impianti idraulici, di riscaldamento e di condizionamento dell'aria",
+  ],
+  ['43.34.00', 'Tinteggiatura e posa in opera di vetri'],
+  ['43.39.01', 'Attività non specializzate di lavori edili (muratori)'],
+  ['68.31.00', 'Attività di mediazione immobiliare'],
+  ['46.19.02', "Procacciatori d'affari di vari prodotti senza prevalenza di alcuno"],
+  ['46.18.99', 'Agenti e rappresentanti di altri prodotti n.c.a.'],
+  ['47.91.10', 'Commercio al dettaglio di qualsiasi tipo di prodotto effettuato via internet'],
+  ['47.81.01', 'Commercio al dettaglio ambulante di prodotti ortofrutticoli'],
+  ['47.89.09', 'Commercio al dettaglio ambulante di altri prodotti n.c.a.'],
+  ['56.10.11', 'Ristorazione con somministrazione'],
+  ['55.20.51', 'Affittacamere per brevi soggiorni, case ed appartamenti per vacanze, B&B'],
+  ['96.02.01', 'Servizi dei saloni di barbiere e parrucchiere'],
+  ['96.02.02', 'Servizi degli istituti di bellezza'],
+  ['95.11.00', 'Riparazione e manutenzione di computer e periferiche'],
+  ['10.71.20', 'Produzione di pasticceria fresca'],
+];
