@@ -8,3 +8,5 @@ coverage/
 .DS_Store
 apps/web/dev-dist/
 apps/api/.data/
+e2e/test-results/
+e2e/playwright-report/

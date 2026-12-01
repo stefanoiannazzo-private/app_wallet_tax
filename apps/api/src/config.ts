@@ -37,6 +37,11 @@ const schema = z.object({
     .enum(['true', 'false'])
     .default('true')
     .transform((v) => v === 'true'),
+  /** Limiti di richieste su accesso e registrazione. Da spegnere solo nei test end-to-end. */
+  RATE_LIMIT_ENABLED: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
   /** Commit del deploy, passato dalla pipeline. */
   APP_VERSION: z.string().default('dev'),
 });

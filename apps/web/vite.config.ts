@@ -31,5 +31,9 @@ export default defineConfig({
   server: {
     proxy: { '/api': 'http://localhost:3000' },
   },
+  // Usato dai test end-to-end: la PWA compilata e l'API sullo stesso dominio.
+  preview: {
+    proxy: { '/api': process.env.API_PROXY ?? 'http://localhost:3000' },
+  },
   test: { environment: 'jsdom', setupFiles: ['./src/test/setup.ts'] },
 });

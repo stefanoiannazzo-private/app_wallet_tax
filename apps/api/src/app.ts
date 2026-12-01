@@ -55,8 +55,8 @@ export function buildApp(config: Config, deps: Deps) {
   app.register(multipart, { limits: { fileSize: MAX_FILE_BYTES, files: 1 } });
   app.register(rateLimit, {
     global: false,
-    // Nei test i limiti disturbano: li alziamo.
-    ...(config.NODE_ENV === 'test' ? { max: 10_000 } : {}),
+    // Nei test (unitari ed end-to-end) i limiti disturbano: si possono spegnere.
+    ...(config.NODE_ENV === 'test' || !config.RATE_LIMIT_ENABLED ? { allowList: () => true } : {}),
   });
 
   app.setErrorHandler((err: FastifyError | HttpError, req, reply) => {

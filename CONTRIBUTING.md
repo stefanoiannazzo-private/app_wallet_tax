@@ -16,6 +16,14 @@
 | `pnpm typecheck` | Controllo dei tipi                          |
 | `pnpm format`    | Prettier                                    |
 
+Test end-to-end (Playwright, PWA compilata e API con database in memoria):
+
+```sh
+pnpm build
+pnpm --filter @wallet/e2e exec playwright install chromium   # solo la prima volta
+pnpm --filter @wallet/e2e e2e
+```
+
 ## Convenzioni
 
 - Un branch per issue, PR verso `main`, la CI deve essere verde.
