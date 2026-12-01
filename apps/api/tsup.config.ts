@@ -10,4 +10,6 @@ export default defineConfig({
   clean: true,
   sourcemap: true,
   noExternal: [/^@wallet\//],
+  // PGlite serve solo in sviluppo: resta fuori dal bundle.
+  external: ['@electric-sql/pglite'],
 });

@@ -123,15 +123,13 @@ export default async function fiscalRoutes(app: FastifyInstance, opts: Options) 
         .values({ userId: user.id, ...values })
         .onConflictDoUpdate({ target: fiscalProfiles.userId, set: values });
       await tx.delete(profileActivities).where(eq(profileActivities.userId, user.id));
-      await tx
-        .insert(profileActivities)
-        .values(
-          input.activities.map((a) => ({
-            userId: user.id,
-            atecoCode: a.atecoCode,
-            revenueShareBp: a.shareBp,
-          })),
-        );
+      await tx.insert(profileActivities).values(
+        input.activities.map((a) => ({
+          userId: user.id,
+          atecoCode: a.atecoCode,
+          revenueShareBp: a.shareBp,
+        })),
+      );
     });
     const params = paramsForYear(await loadParameters(db), currentYear());
     return profileDto((await loadProfile(db, user.id))!, params);
@@ -265,15 +263,13 @@ export default async function fiscalRoutes(app: FastifyInstance, opts: Options) 
         .returning();
       await tx.delete(taxReturnActivities).where(eq(taxReturnActivities.taxReturnId, r!.id));
       if (input.activities.length) {
-        await tx
-          .insert(taxReturnActivities)
-          .values(
-            input.activities.map((a) => ({
-              taxReturnId: r!.id,
-              atecoCode: a.atecoCode,
-              revenueCents: a.revenueCents,
-            })),
-          );
+        await tx.insert(taxReturnActivities).values(
+          input.activities.map((a) => ({
+            taxReturnId: r!.id,
+            atecoCode: a.atecoCode,
+            revenueCents: a.revenueCents,
+          })),
+        );
       }
       // L'anno dichiarato non ha più bisogno del totale inserito a mano.
       await tx

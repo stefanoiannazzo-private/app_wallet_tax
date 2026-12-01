@@ -2,7 +2,11 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from './layouts/AuthLayout';
 import { GuestOnly, RequireAuth } from './layouts/guards';
+import { DashboardPage } from './pages/app/Dashboard';
+import { DeadlinesPage } from './pages/app/Deadlines';
 import { Placeholder } from './pages/app/Placeholder';
+import { ProfilePage } from './pages/app/ProfilePage';
+import { OnboardingPage } from './pages/onboarding/Onboarding';
 import { ForgotPasswordPage } from './pages/auth/ForgotPassword';
 import { LoginPage } from './pages/auth/Login';
 import { RegisterPage } from './pages/auth/Register';
@@ -38,12 +42,12 @@ export const routes = [
     ],
   },
   {
+    path: '/onboarding',
     element: (
       <RequireAuth needsProfile={false}>
-        <AuthLayout />
+        <OnboardingPage />
       </RequireAuth>
     ),
-    children: [{ path: '/onboarding', element: <Placeholder title="Onboarding" /> }],
   },
   {
     element: (
@@ -52,10 +56,10 @@ export const routes = [
       </RequireAuth>
     ),
     children: [
-      { path: '/', element: <Placeholder title="Panoramica" /> },
-      { path: '/scadenze', element: <Placeholder title="Scadenze" /> },
+      { path: '/', element: <DashboardPage /> },
+      { path: '/scadenze', element: <DeadlinesPage /> },
       { path: '/eventi', element: <Placeholder title="Eventi straordinari" /> },
-      { path: '/profilo', element: <Placeholder title="Profilo" /> },
+      { path: '/profilo', element: <ProfilePage /> },
     ],
   },
   { path: '*', element: <Navigate to="/" replace /> },
