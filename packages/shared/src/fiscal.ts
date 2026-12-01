@@ -184,3 +184,37 @@ export interface DocumentInfo {
   sizeBytes: number;
   createdAt: string;
 }
+
+// ---------------------------------------------------------- Fondo dei 5 anni (F4)
+
+export const fundMovementSchema = z.object({
+  on: isoDate,
+  kind: z.enum(['versamento', 'prelievo']),
+  amountCents: cents.refine((v) => v > 0, 'Importo non valido'),
+  note: z.string().trim().max(200).nullable().optional(),
+});
+export type FundMovementInput = z.input<typeof fundMovementSchema>;
+
+export const fundSettingsSchema = z.object({
+  monthlyOverrideCents: cents.nullable(),
+});
+
+export interface FundMovement {
+  id: string;
+  on: string;
+  kind: 'versamento' | 'prelievo';
+  amountCents: number;
+  note: string | null;
+}
+
+export interface Fund {
+  active: boolean;
+  startedOn: string | null;
+  /** Da dove arriva l'obiettivo: imposta e contributi stimati dell'anno in corso. */
+  targetSource: { year: number; taxCents: number; contributionsCents: number } | null;
+  status: import('@wallet/tax-engine').FundStatus | null;
+  monthlyOverrideCents: number | null;
+  /** Versato nel mese corrente. */
+  thisMonthCents: number;
+  movements: FundMovement[];
+}

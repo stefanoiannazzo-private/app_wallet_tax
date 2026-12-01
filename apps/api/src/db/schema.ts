@@ -462,3 +462,35 @@ export const notificationsSent = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.key] })],
 );
+
+// ---------------------------------------------------------- Fondo dei 5 anni (F4)
+
+/** Salvadanaio virtuale: nessun denaro custodito, solo quanto l'utente dichiara. */
+export const fundSettings = pgTable('fund_settings', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  startedOn: date('started_on').notNull(),
+  /** Quota fissa scelta dall'utente; null = quota calcolata. */
+  monthlyOverrideCents: money('monthly_override_cents'),
+  updatedAt: updatedAt(),
+});
+
+export const fundMovementKind = pgEnum('fund_movement_kind', ['versamento', 'prelievo']);
+
+export const fundMovements = pgTable(
+  'fund_movements',
+  {
+    id: id(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    on: date('on').notNull(),
+    kind: fundMovementKind('kind').notNull(),
+    /** Sempre positivo: il segno lo dà il tipo. */
+    amountCents: money('amount_cents').notNull(),
+    note: text('note'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('fund_movements_user_idx').on(t.userId, t.on)],
+);

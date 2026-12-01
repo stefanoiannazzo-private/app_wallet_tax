@@ -10,6 +10,7 @@ import { DashboardPage } from './pages/app/Dashboard';
 import { DeadlinesPage } from './pages/app/Deadlines';
 import { EventsPage } from './pages/app/Events';
 import { F24Page } from './pages/app/F24';
+import { FundPage } from './pages/app/Fund';
 import { ReportPage } from './pages/app/Report';
 import { ProfilePage } from './pages/app/ProfilePage';
 import { OnboardingPage } from './pages/onboarding/Onboarding';
@@ -67,6 +68,7 @@ const pages = [
       { path: '/eventi', element: <EventsPage /> },
       { path: '/profilo', element: <ProfilePage /> },
       { path: '/riepilogo', element: <ReportPage /> },
+      { path: '/fondo', element: <FundPage /> },
       { path: '/scadenze/:key/f24', element: <F24Page /> },
     ],
   },

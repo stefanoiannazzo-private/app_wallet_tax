@@ -7,6 +7,7 @@ import Fastify, { type FastifyError } from 'fastify';
 import { randomUUID } from 'node:crypto';
 import telemetryRoutes from './routes/telemetry.js';
 import supportRoutes from './routes/support.js';
+import fundRoutes from './routes/fund.js';
 import type { Config } from './config.js';
 import type { Db } from './db/client.js';
 import { HttpError } from './lib/errors.js';
@@ -129,6 +130,7 @@ export function buildApp(config: Config, deps: Deps) {
       await api.register(documentRoutes, { db: deps.db, storage: deps.storage });
       await api.register(eventRoutes, { db: deps.db });
       await api.register(telemetryRoutes);
+      await api.register(fundRoutes, { db: deps.db, now });
       await api.register(supportRoutes, {
         mailer: deps.mailer,
         supportEmail: config.SUPPORT_EMAIL,

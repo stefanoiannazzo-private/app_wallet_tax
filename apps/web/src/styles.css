@@ -493,7 +493,8 @@ table.table {
   right: 0;
   z-index: 10;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   background: var(--surface);
   border-top: 1px solid var(--border);
   padding-bottom: env(safe-area-inset-bottom);
@@ -856,4 +857,77 @@ label.check select {
 }
 textarea {
   resize: vertical;
+}
+
+/* Fondo dei 5 anni (F4) */
+.fund-chart {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+  height: 220px;
+  margin-bottom: 0.75rem;
+}
+.fund-bar {
+  display: grid;
+  grid-template-rows: 1fr 1.2rem;
+  gap: 0.25rem;
+  justify-items: center;
+  min-width: 0;
+}
+.fund-bar-track {
+  position: relative;
+  width: 100%;
+  max-width: 56px;
+}
+.fund-bar-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  min-height: 2px;
+  background: var(--accent);
+  border-radius: 6px 6px 0 0;
+}
+/* Valore sopra la barra. */
+.fund-bar-value {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -0.2rem);
+  font-size: 0.68rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.fund-bar-label {
+  font-size: 0.75rem;
+  line-height: 1.2rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+/* Stessa area verticale delle barre, sopra l'etichetta dell'anno. */
+.fund-target-area {
+  position: absolute;
+  inset: 0 0 1.45rem 0;
+  pointer-events: none;
+}
+.fund-target {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--warning);
+  font-size: 0.7rem;
+  color: var(--warning);
+  text-align: left;
+  line-height: 1;
+}
+.fund-target::before {
+  content: 'Obiettivo';
+  position: absolute;
+  left: 0;
+  bottom: 3px;
+  background: var(--surface);
+  padding-right: 4px;
+}
+.num.negative {
+  color: var(--danger);
 }

@@ -7,6 +7,7 @@ import { Alert, Button, Card, Loading } from '../../components/ui';
 import { date, money, month, percent } from '../../lib/format';
 import { useFeature } from '../../lib/features';
 import { isMissing, useOverview, useSaveEstimate, useSaveSaving } from '../../lib/queries';
+import { FundSummary } from './Fund';
 import { PreviousYearSetup } from './PreviousYearSetup';
 
 export function DashboardPage() {
@@ -200,6 +201,7 @@ function Dashboard({ o }: { o: Overview }) {
           . Se salti un mese, le quote successive si ricalcolano.
         </p>
       </Card>
+      <FundSummary />
 
       <p className="disclaimer">
         Stime calcolate sui dati inseriti

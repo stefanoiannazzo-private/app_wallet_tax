@@ -8,6 +8,7 @@ const NAV = [
   { to: '/', label: 'Panoramica', icon: '◎', end: true },
   { to: '/scadenze', label: 'Scadenze', icon: '▦' },
   { to: '/eventi', label: 'Eventi', icon: '!' },
+  { to: '/fondo', label: 'Fondo', icon: '◐' },
   { to: '/profilo', label: 'Profilo', icon: '☰' },
 ];
 

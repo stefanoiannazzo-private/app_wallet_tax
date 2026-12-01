@@ -1,4 +1,6 @@
 import type {
+  Fund,
+  FundMovementInput,
   Overview,
   PaymentDetails,
   OverviewMissing,
@@ -203,3 +205,27 @@ export function useUpload() {
 
 export const documentUrl = (id: string) =>
   `${(import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')}/api/documents/${id}/file`;
+
+// ---------------------------------------------------------- Fondo dei 5 anni (F4)
+
+export function useFund(enabled = true) {
+  return useQuery({ queryKey: ['fund'], queryFn: () => api<Fund>('/fund'), enabled });
+}
+
+function useFundMutation<T>(fn: (input: T) => Promise<Fund>) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: fn, onSuccess: (f) => qc.setQueryData(['fund'], f) });
+}
+
+export const useStartFund = () =>
+  useFundMutation<void>(() => api<Fund>('/fund/start', { method: 'POST', body: {} }));
+export const useAddFundMovement = () =>
+  useFundMutation<FundMovementInput>((m) =>
+    api<Fund>('/fund/movements', { method: 'POST', body: m }),
+  );
+export const useDeleteFundMovement = () =>
+  useFundMutation<string>((id) => api<Fund>(`/fund/movements/${id}`, { method: 'DELETE' }));
+export const useFundSettings = () =>
+  useFundMutation<{ monthlyOverrideCents: number | null }>((s) =>
+    api<Fund>('/fund/settings', { method: 'PUT', body: s }),
+  );

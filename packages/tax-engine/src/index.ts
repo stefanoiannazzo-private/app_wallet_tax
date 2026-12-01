@@ -6,3 +6,4 @@ export * from './parameters.js';
 export * from './plan.js';
 export * from './projection.js';
 export * from './f24.js';
+export * from './fund.js';

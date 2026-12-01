@@ -14,6 +14,7 @@ export const FEATURES = [
     description: 'Riepilogo annuale in PDF e CSV per il commercialista',
   },
   { key: 'prospetto_f24', description: "Prospetto per compilare l'F24 di ogni scadenza" },
+  { key: 'fondo_cinque_anni', description: 'Fondo virtuale dei 5 anni con obiettivo e proiezione' },
 ] as const;
 export type FeatureKey = (typeof FEATURES)[number]['key'];
 
