@@ -4,6 +4,7 @@ import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from './layouts/AuthLayout';
 import { GuestOnly, RequireAdmin, RequireAuth } from './layouts/guards';
 import { AdminPage } from './pages/admin/Admin';
+import { HelpPage } from './pages/help/Help';
 import { SubscriptionPage } from './pages/billing/Subscription';
 import { DashboardPage } from './pages/app/Dashboard';
 import { DeadlinesPage } from './pages/app/Deadlines';
@@ -78,6 +79,7 @@ const pages = [
     ),
     children: [
       { path: '/abbonamento', element: <SubscriptionPage /> },
+      { path: '/aiuto', element: <HelpPage /> },
       {
         path: '/admin',
         element: (

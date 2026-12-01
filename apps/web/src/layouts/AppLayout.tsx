@@ -33,6 +33,9 @@ export function AppLayout() {
           <NavLink to="/abbonamento">Piano</NavLink>
           {me?.role === 'superadmin' ? <NavLink to="/admin">Admin</NavLink> : null}
         </nav>
+        <NavLink to="/aiuto" className="btn btn-ghost btn-small">
+          Aiuto
+        </NavLink>
         <button
           className="btn btn-ghost btn-small"
           onClick={() => logout.mutate(undefined, { onSuccess: () => navigate('/accedi') })}

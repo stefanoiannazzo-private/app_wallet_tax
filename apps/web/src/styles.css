@@ -835,3 +835,25 @@ label.check select {
   border-top: 1px solid var(--border);
   padding-top: 0.75rem;
 }
+
+/* Aiuto (F3-08) */
+.faq details {
+  border-top: 1px solid var(--border);
+  padding: 0.75rem 0;
+}
+.faq details:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.faq summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.faq p {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+textarea {
+  resize: vertical;
+}

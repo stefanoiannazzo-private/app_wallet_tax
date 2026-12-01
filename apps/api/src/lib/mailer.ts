@@ -4,6 +4,7 @@ export interface Email {
   to: string;
   subject: string;
   text: string;
+  replyTo?: string;
 }
 
 export interface Mailer {
@@ -47,6 +48,7 @@ export class SmtpMailer implements Mailer {
       to: email.to,
       subject: email.subject,
       text: email.text,
+      ...(email.replyTo ? { replyTo: email.replyTo } : {}),
     });
   }
 }

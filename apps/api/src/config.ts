@@ -28,6 +28,8 @@ const schema = z.object({
   /** Email: senza SMTP_URL le email finiscono nel log (sviluppo). */
   SMTP_URL: z.string().optional(),
   MAIL_FROM: z.string().default('Wallet Tax <no-reply@localhost>'),
+  /** Casella che riceve le richieste di supporto (F3-08). */
+  SUPPORT_EMAIL: z.string().optional(),
   /** Web Push: chiavi VAPID generate con `pnpm --filter @wallet/api exec web-push generate-vapid-keys`. */
   VAPID_PUBLIC_KEY: z.string().optional(),
   VAPID_PRIVATE_KEY: z.string().optional(),
